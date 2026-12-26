@@ -1,0 +1,28 @@
+name: Update Minecraft Version
+run-name: Update Minecraft Version (${{ inputs.minecraft-version || 'latest' }})
+
+on:
+  schedule:
+    - cron: "13 6 * * 5"
+  workflow_dispatch:
+    inputs:
+      minecraft-version:
+        description: New Minecraft version
+        required: false
+        type: string
+      branch-only:
+        description: Do not create PR
+        type: boolean
+
+permissions: {}
+
+jobs:
+  update-minecraft:
+    permissions:
+      contents: write
+    uses: SecretOnline/minecraft-actions/.github/workflows/mod-update-minecraft.yml@a8e15eff2fe6ffb869ac631aca684b4290dd44f4 # v2.10.0
+    with:
+      minecraft-version: ${{ inputs.minecraft-version || '' }}
+      branch-only: ${{ inputs.branch-only == true }}
+    secrets:
+      CREATE_PR_PAT: ${{ secrets.CREATE_PR_PAT }}

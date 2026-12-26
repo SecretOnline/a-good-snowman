@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    {
+      "name": "secret_online",
+      "contact": {
+        "homepage": "https://secretonline.co"
+      }
+    }
+  ],
+  "contact": {
+    "homepage": "https://secretonline.co/mods/a-good-snowman",
+    "sources": "https://github.com/SecretOnline/a-good-snowman",
+    "issues": "https://github.com/SecretOnline/a-good-snowman/issues"
+  },
+  "license": "${license}",
+  "icon": "assets/${mod_id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "co.secretonline.agoodsnowman.FabricAGoodSnowman"
+    ],
+    "client": [
+      "co.secretonline.agoodsnowman.FabricAGoodSnowmanClient"
+    ],
+    "fabric-datagen": [
+      "co.secretonline.agoodsnowman.datagen.FabricAGoodSnowmanDataGenerator"
+    ]
+  },
+  "mixins": [
+    "a_good_snowman.mixins.json"
+  ],
+  "depends": {
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~${minecraft_version}"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/xnDeRSuk8r",
+        "modmenu.modrinth": "https://modrinth.com/mod/a-good-snowman",
+        "modmenu.curseforge": "https://legacy.curseforge.com/minecraft/mc-mods/a-good-snowman"
+      }
+    }
+  }
+}

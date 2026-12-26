@@ -1,0 +1,20 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - "*"
+  pull_request:
+    branches:
+      - "main"
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: SecretOnline/minecraft-actions/.github/workflows/mod-build.yml@a8e15eff2fe6ffb869ac631aca684b4290dd44f4 # v2.10.0
+    with:
+      datagen: true
