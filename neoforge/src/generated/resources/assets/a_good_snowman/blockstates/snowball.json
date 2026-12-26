@@ -5,7 +5,14 @@
         "model": "a_good_snowman:block/partial_snow_layer_corner_ne"
       },
       "when": {
-        "half": "lower"
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
       }
     },
     {
@@ -13,7 +20,14 @@
         "model": "a_good_snowman:block/partial_snow_layer_corner_nw"
       },
       "when": {
-        "half": "lower"
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
       }
     },
     {
@@ -21,7 +35,14 @@
         "model": "a_good_snowman:block/partial_snow_layer_corner_se"
       },
       "when": {
-        "half": "lower"
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
       }
     },
     {
@@ -29,7 +50,14 @@
         "model": "a_good_snowman:block/partial_snow_layer_corner_sw"
       },
       "when": {
-        "half": "lower"
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
       }
     },
     {
@@ -39,7 +67,14 @@
       "when": {
         "AND": [
           {
-            "half": "lower"
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
           },
           {
             "north": "true"
@@ -54,7 +89,14 @@
       "when": {
         "AND": [
           {
-            "half": "lower"
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
           },
           {
             "east": "true"
@@ -69,7 +111,14 @@
       "when": {
         "AND": [
           {
-            "half": "lower"
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
           },
           {
             "south": "true"
@@ -84,7 +133,14 @@
       "when": {
         "AND": [
           {
-            "half": "lower"
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
           },
           {
             "west": "true"

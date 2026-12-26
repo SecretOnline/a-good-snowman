@@ -24,9 +24,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class ModelDatagen {
@@ -36,7 +36,9 @@ public class ModelDatagen {
 
 		MultiPartGenerator snowballGenerator = createPartialSnowLayerGenerator(
 			ModBlocks.SNOWBALL_BLOCK.get(),
-			condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER))
+			and(
+				condition().term(BaseSnowball.SNOWY, true),
+				condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER)))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
@@ -87,15 +89,18 @@ public class ModelDatagen {
 
 
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block) {
-		return createPartialSnowLayerGenerator(block, null);
+		return createPartialSnowLayerGenerator(block, (Condition)null);
 	}
 
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block, @Nullable ConditionBuilder conditionBuilder) {
+		return createPartialSnowLayerGenerator(block, conditionBuilder != null ? conditionBuilder.build() : null);
+	}
+	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block, @Nullable Condition condition) {
 		MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
 		BiConsumer<ConditionBuilder, String> with = (innerConditionBuilder, id) -> {
 			MultiVariant variant = partialSnowLayerPartVariant(id);
 
-			if (conditionBuilder == null) {
+			if (condition == null) {
 				if (innerConditionBuilder == null) {
 					generator.with(variant);
 				} else {
@@ -103,9 +108,9 @@ public class ModelDatagen {
 				}
 			} else {
 				if (innerConditionBuilder == null) {
-					generator.with(conditionBuilder, variant);
+					generator.with(condition, variant);
 				} else {
-					generator.with(and(conditionBuilder, innerConditionBuilder), variant);
+					generator.with(and(condition, innerConditionBuilder.build()), variant);
 				}
 			}
 		};
@@ -138,8 +143,16 @@ public class ModelDatagen {
 		return new CombinedCondition(CombinedCondition.Operation.OR, Stream.of(terms).map(ConditionBuilder::build).toList());
 	}
 
+	private static Condition or(final Condition... terms) {
+		return new CombinedCondition(CombinedCondition.Operation.OR, Arrays.asList(terms));
+	}
+
 	private static Condition and(final ConditionBuilder... terms) {
 		return new CombinedCondition(CombinedCondition.Operation.AND, Stream.of(terms).map(ConditionBuilder::build).toList());
+	}
+
+	private static Condition and(final Condition... conditions) {
+		return new CombinedCondition(CombinedCondition.Operation.AND, Arrays.asList(conditions));
 	}
 
 	private static Variant plainModel(final Identifier model) {
