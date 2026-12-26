@@ -4,13 +4,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -33,6 +38,8 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			.setValue(EAST, true)
 			.setValue(SOUTH, true)
 			.setValue(WEST, true)
+			.setValue(HALF, DoubleBlockHalf.LOWER)
+			.setValue(SNOWY, true)
 			.setValue(SNOWBALL_1, true)
 			.setValue(SNOWBALL_2, true)
 			.setValue(SNOWBALL_3, true));
@@ -45,7 +52,11 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			VoxelShape shape = BaseSnowball.getSnowballVoxelShape(state);
 
 			if (!ignoreSnow && state.getValue(SNOWY)) {
-				shape = Shapes.or(shape, BasePartialSnow.getPartialSnowVoxelShape(state));
+				VoxelShape snowShape = BasePartialSnow.getPartialSnowVoxelShape(state);
+				if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+					snowShape = snowShape.move(0, -1, 0);
+				}
+				shape = Shapes.or(shape, snowShape);
 			}
 
 			return shape;
@@ -85,6 +96,10 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 	@Override
 	protected boolean canSurvive(final @NonNull BlockState state, final LevelReader level, final BlockPos pos) {
 		BlockState belowState = level.getBlockState(pos.below());
+		if (state.getValue(HALF).equals(DoubleBlockHalf.UPPER)) {
+			return belowState.is(ModBlocks.SNOWBALL_BLOCK.get());
+		}
+
 		if (belowState.is(BlockTags.CANNOT_SUPPORT_SNOW_LAYER)) {
 			return false;
 		} else {
@@ -105,13 +120,43 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		final @NonNull BlockState neighbourState,
 		final @NonNull RandomSource random
 	) {
-		return !state.canSurvive(level, pos)
-			? Blocks.AIR.defaultBlockState()
-			: super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+		if (!state.canSurvive(level, pos)) {
+			return Blocks.AIR.defaultBlockState();
+		}
+
+		// Check to see if the above block was destroyed.
+		if (directionToNeighbour == Direction.UP) {
+			if (BaseSnowball.hasMultipleSnowballs(state) && level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWBALL_BLOCK.get()) {
+				return Blocks.AIR.defaultBlockState();
+			}
+
+			return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+		}
+
+		return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(final BlockPlaceContext context) {
+		BlockPos pos = context.getClickedPos();
+		Level level = context.getLevel();
+		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
+			return this.defaultBlockState()
+				.setValue(HALF, DoubleBlockHalf.LOWER);
+		} else {
+			return null;
+		}
+	}
+
+	@Override
+	public void setPlacedBy(final @NonNull Level level, final @NonNull BlockPos pos, final @NonNull BlockState state, final LivingEntity by, final @NonNull ItemStack itemStack) {
+		if (BaseSnowball.hasMultipleSnowballs(state)) {
+			level.setBlockAndUpdate(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER));
+		}
 	}
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(NORTH, EAST, SOUTH, WEST, SNOWY, SNOWBALL_1, SNOWBALL_2, SNOWBALL_3);
+		builder.add(NORTH, EAST, SOUTH, WEST, HALF, SNOWY, SNOWBALL_1, SNOWBALL_2, SNOWBALL_3);
 	}
 }

@@ -21,9 +21,12 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class ModelDatagen {
@@ -31,40 +34,50 @@ public class ModelDatagen {
 	public static void generateBlockModels(Consumer<BlockModelDefinitionGenerator> blockStateOutput, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {
 		blockStateOutput.accept(createPartialSnowLayerGenerator(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get()));
 
-		MultiPartGenerator snowballGenerator = createPartialSnowLayerGenerator(ModBlocks.SNOWBALL_BLOCK.get())
+		MultiPartGenerator snowballGenerator = createPartialSnowLayerGenerator(
+			ModBlocks.SNOWBALL_BLOCK.get(),
+			condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER))
 			.with(
-				condition().term(BaseSnowball.SNOWBALL_3, true),
+				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
+					condition().term(BaseSnowball.SNOWBALL_3, true)),
 				snowballPartVariant(3, false, false))
 			.with(
 				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_2, true),
 					condition().term(BaseSnowball.SNOWBALL_3, false)),
 				snowballPartVariant(2, false, false))
 			.with(
 				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_2, true),
 					condition().term(BaseSnowball.SNOWBALL_3, true)),
 				snowballPartVariant(2, false, true))
 			.with(
 				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, false),
 					condition().term(BaseSnowball.SNOWBALL_3, false)),
 				snowballPartVariant(1, false, false))
 			.with(
 				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, true),
 					condition().term(BaseSnowball.SNOWBALL_3, false)),
 				snowballPartVariant(1, true, false))
 			.with(
 				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, false),
 					condition().term(BaseSnowball.SNOWBALL_3, true)),
 				snowballPartVariant(1, false, true))
 			.with(
 				and(
+					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, true),
 					condition().term(BaseSnowball.SNOWBALL_3, true)),
@@ -72,24 +85,49 @@ public class ModelDatagen {
 		blockStateOutput.accept(snowballGenerator);
 	}
 
+
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block) {
-		return MultiPartGenerator.multiPart(block)
-			.with(partialSnowLayerPartVariant("corner_ne"))
-			.with(partialSnowLayerPartVariant("corner_nw"))
-			.with(partialSnowLayerPartVariant("corner_se"))
-			.with(partialSnowLayerPartVariant("corner_sw"))
-			.with(
-				condition().term(BlockStateProperties.NORTH, true),
-				partialSnowLayerPartVariant("side_n"))
-			.with(
-				condition().term(BlockStateProperties.EAST, true),
-				partialSnowLayerPartVariant("side_e"))
-			.with(
-				condition().term(BlockStateProperties.SOUTH, true),
-				partialSnowLayerPartVariant("side_s"))
-			.with(
-				condition().term(BlockStateProperties.WEST, true),
-				partialSnowLayerPartVariant("side_w"));
+		return createPartialSnowLayerGenerator(block, null);
+	}
+
+	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block, @Nullable ConditionBuilder conditionBuilder) {
+		MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+		BiConsumer<ConditionBuilder, String> with = (innerConditionBuilder, id) -> {
+			MultiVariant variant = partialSnowLayerPartVariant(id);
+
+			if (conditionBuilder == null) {
+				if (innerConditionBuilder == null) {
+					generator.with(variant);
+				} else {
+					generator.with(innerConditionBuilder, variant);
+				}
+			} else {
+				if (innerConditionBuilder == null) {
+					generator.with(conditionBuilder, variant);
+				} else {
+					generator.with(and(conditionBuilder, innerConditionBuilder), variant);
+				}
+			}
+		};
+
+		with.accept(null, "corner_ne");
+		with.accept(null, "corner_nw");
+		with.accept(null, "corner_se");
+		with.accept(null, "corner_sw");
+		with.accept(
+			condition().term(BlockStateProperties.NORTH, true),
+			"side_n");
+		with.accept(
+			condition().term(BlockStateProperties.EAST, true),
+			"side_e");
+		with.accept(
+			condition().term(BlockStateProperties.SOUTH, true),
+			"side_s");
+		with.accept(
+			condition().term(BlockStateProperties.WEST, true),
+			"side_w");
+
+		return generator;
 	}
 
 	private static ConditionBuilder condition() {
