@@ -1,11 +1,9 @@
 package co.secretonline.agoodsnowman.datagen;
 
-import co.secretonline.agoodsnowman.item.ModItems;
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.util.CommonColors;
 import org.jspecify.annotations.NonNull;
 
 public class FabricAGoodSnowmanModelProvider extends FabricModelProvider {
@@ -16,14 +14,12 @@ public class FabricAGoodSnowmanModelProvider extends FabricModelProvider {
 
 	@Override
 	public void generateBlockStateModels(@NonNull BlockModelGenerators blockStateModelGenerator) {
-
+		ModelDatagen.generateBlockModels(blockStateModelGenerator.blockStateOutput, blockStateModelGenerator.itemModelOutput, blockStateModelGenerator.modelOutput);
 	}
 
 	@Override
 	public void generateItemModels(ItemModelGenerators itemModelGenerator) {
-		itemModelGenerator.generateItemWithTintedBaseLayer(
-			ModItems.SNOWBALL_MITTEN_ITEM.get(),
-			CommonColors.TEXTURE_TINT_COLORS.red());
+		ModelDatagen.generateItemModels(itemModelGenerator.itemModelOutput, itemModelGenerator.modelOutput);
 	}
 
 	@Override
