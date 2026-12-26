@@ -92,7 +92,7 @@
     },
     {
       "apply": {
-        "model": "a_good_snowman:block/snowball_2"
+        "model": "a_good_snowman:block/snowball_1"
       },
       "when": {
         "AND": [
@@ -110,7 +110,7 @@
     },
     {
       "apply": {
-        "model": "a_good_snowman:block/snowball_2_on_2"
+        "model": "a_good_snowman:block/snowball_1_on_2"
       },
       "when": {
         "AND": [
@@ -128,7 +128,7 @@
     },
     {
       "apply": {
-        "model": "a_good_snowman:block/snowball_2_on_3"
+        "model": "a_good_snowman:block/snowball_1_on_3"
       },
       "when": {
         "AND": [
@@ -146,7 +146,7 @@
     },
     {
       "apply": {
-        "model": "a_good_snowman:block/snowball_2_on_3_2"
+        "model": "a_good_snowman:block/snowball_1_on_3_2"
       },
       "when": {
         "AND": [

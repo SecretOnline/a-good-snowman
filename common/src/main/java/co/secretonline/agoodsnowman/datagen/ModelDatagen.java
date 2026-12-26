@@ -50,25 +50,25 @@ public class ModelDatagen {
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, false),
 					condition().term(BaseSnowball.SNOWBALL_3, false)),
-				snowballPartVariant(2, false, false))
+				snowballPartVariant(1, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, true),
 					condition().term(BaseSnowball.SNOWBALL_3, false)),
-				snowballPartVariant(2, true, false))
+				snowballPartVariant(1, true, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, false),
 					condition().term(BaseSnowball.SNOWBALL_3, true)),
-				snowballPartVariant(2, false, true))
+				snowballPartVariant(1, false, true))
 			.with(
 				and(
 					condition().term(BaseSnowball.SNOWBALL_1, true),
 					condition().term(BaseSnowball.SNOWBALL_2, true),
 					condition().term(BaseSnowball.SNOWBALL_3, true)),
-				snowballPartVariant(2, true, true));
+				snowballPartVariant(1, true, true));
 		blockStateOutput.accept(snowballGenerator);
 	}
 

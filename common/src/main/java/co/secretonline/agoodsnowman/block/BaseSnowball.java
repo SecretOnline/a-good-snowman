@@ -13,9 +13,9 @@ public interface BaseSnowball {
 	BooleanProperty SNOWBALL_2 = BooleanProperty.create("snowball_2");
 	BooleanProperty SNOWBALL_3 = BooleanProperty.create("snowball_3");
 
-	double SNOWBALL_1_SIZE = 10;
-	double SNOWBALL_2_SIZE = 12;
-	double SNOWBALL_3_SIZE = 14;
+	double SNOWBALL_1_SIZE = 8;
+	double SNOWBALL_2_SIZE = 10;
+	double SNOWBALL_3_SIZE = 12;
 
 	static VoxelShape getSnowballVoxelShape(BlockState state) {
 		VoxelShape shape = Shapes.empty();

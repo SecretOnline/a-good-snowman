@@ -18,6 +18,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Arrays;
 import java.util.function.Function;
 
 public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowball {
@@ -38,10 +39,12 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 	}
 
 	protected Function<BlockState, VoxelShape> makeShapes(Property<?>... ignoredProperties) {
+		boolean ignoreSnow = Arrays.asList(ignoredProperties).contains(SNOWY);
+
 		return this.getShapeForEachState(state -> {
 			VoxelShape shape = BaseSnowball.getSnowballVoxelShape(state);
 
-			if (state.getValue(SNOWY)) {
+			if (!ignoreSnow && state.getValue(SNOWY)) {
 				shape = Shapes.or(shape, BasePartialSnow.getPartialSnowVoxelShape(state));
 			}
 
