@@ -36,9 +36,9 @@ public class SnowballMittenItem extends Item {
 				.setValue(SnowballBlock.WEST, true)
 				.setValue(SnowballBlock.HALF, DoubleBlockHalf.LOWER)
 				.setValue(SnowballBlock.SNOWY, true)
-				.setValue(SnowballBlock.SNOWBALL_1, true)
-				.setValue(SnowballBlock.SNOWBALL_2, false)
-				.setValue(SnowballBlock.SNOWBALL_3, false);
+				.setValue(SnowballBlock.SNOWBALL_SMALL, true)
+				.setValue(SnowballBlock.SNOWBALL_MEDIUM, false)
+				.setValue(SnowballBlock.SNOWBALL_LARGE, false);
 
 			level.setBlockAndUpdate(pos, newBlockState);
 

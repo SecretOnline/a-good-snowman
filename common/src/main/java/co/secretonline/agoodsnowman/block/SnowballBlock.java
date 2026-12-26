@@ -57,9 +57,9 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			.setValue(WEST, true)
 			.setValue(HALF, DoubleBlockHalf.LOWER)
 			.setValue(SNOWY, true)
-			.setValue(SNOWBALL_1, true)
-			.setValue(SNOWBALL_2, true)
-			.setValue(SNOWBALL_3, true));
+			.setValue(SNOWBALL_SMALL, true)
+			.setValue(SNOWBALL_MEDIUM, true)
+			.setValue(SNOWBALL_LARGE, true));
 	}
 
 	protected Function<BlockState, VoxelShape> makeShapes(Property<?>... ignoredProperties) {
@@ -177,9 +177,9 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 				.setValue(WEST, false)
 				.setValue(HALF, DoubleBlockHalf.LOWER)
 				.setValue(SNOWY, false)
-				.setValue(SNOWBALL_1, false)
-				.setValue(SNOWBALL_2, false)
-				.setValue(SNOWBALL_3, false);
+				.setValue(SNOWBALL_SMALL, false)
+				.setValue(SNOWBALL_MEDIUM, false)
+				.setValue(SNOWBALL_LARGE, false);
 
 			if (destinationState.getBlock() == Blocks.SNOW) {
 				sizeToAdd = sizeToRemove.next();
@@ -349,6 +349,6 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(NORTH, EAST, SOUTH, WEST, HALF, SNOWY, SNOWBALL_1, SNOWBALL_2, SNOWBALL_3);
+		builder.add(NORTH, EAST, SOUTH, WEST, HALF, SNOWY, SNOWBALL_SMALL, SNOWBALL_MEDIUM, SNOWBALL_LARGE);
 	}
 }

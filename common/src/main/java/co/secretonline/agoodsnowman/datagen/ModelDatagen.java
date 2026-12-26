@@ -42,48 +42,48 @@ public class ModelDatagen {
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_3, true)),
-				snowballPartVariant(3, false, false))
+					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
+				snowballPartVariant(BaseSnowball.SnowballSize.LARGE, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_2, true),
-					condition().term(BaseSnowball.SNOWBALL_3, false)),
-				snowballPartVariant(2, false, false))
+					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
+					condition().term(BaseSnowball.SNOWBALL_LARGE, false)),
+				snowballPartVariant(BaseSnowball.SnowballSize.MEDIUM, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_2, true),
-					condition().term(BaseSnowball.SNOWBALL_3, true)),
-				snowballPartVariant(2, false, true))
+					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
+					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
+				snowballPartVariant(BaseSnowball.SnowballSize.MEDIUM, false, true))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_1, true),
-					condition().term(BaseSnowball.SNOWBALL_2, false),
-					condition().term(BaseSnowball.SNOWBALL_3, false)),
-				snowballPartVariant(1, false, false))
+					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
+					condition().term(BaseSnowball.SNOWBALL_MEDIUM, false),
+					condition().term(BaseSnowball.SNOWBALL_LARGE, false)),
+				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_1, true),
-					condition().term(BaseSnowball.SNOWBALL_2, true),
-					condition().term(BaseSnowball.SNOWBALL_3, false)),
-				snowballPartVariant(1, true, false))
+					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
+					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
+					condition().term(BaseSnowball.SNOWBALL_LARGE, false)),
+				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, true, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_1, true),
-					condition().term(BaseSnowball.SNOWBALL_2, false),
-					condition().term(BaseSnowball.SNOWBALL_3, true)),
-				snowballPartVariant(1, false, true))
+					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
+					condition().term(BaseSnowball.SNOWBALL_MEDIUM, false),
+					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
+				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, false, true))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
-					condition().term(BaseSnowball.SNOWBALL_1, true),
-					condition().term(BaseSnowball.SNOWBALL_2, true),
-					condition().term(BaseSnowball.SNOWBALL_3, true)),
-				snowballPartVariant(1, true, true));
+					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
+					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
+					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
+				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, true, true));
 		blockStateOutput.accept(snowballGenerator);
 	}
 
@@ -171,20 +171,20 @@ public class ModelDatagen {
 		return plainVariant(AGoodSnowman.id("block/partial_snow_layer_" + part));
 	}
 
-	private static MultiVariant snowballPartVariant(int number, boolean on2, boolean on3) {
+	private static MultiVariant snowballPartVariant(BaseSnowball.SnowballSize size, boolean onMedium, boolean onLarge) {
 		StringBuilder suffixBuilder = new StringBuilder();
-		if (on2 || on3) {
+		if (onMedium || onLarge) {
 			suffixBuilder.append("_on_");
-			if (on2 && on3) {
-				suffixBuilder.append("3_2");
-			} else if (on3) {
-				suffixBuilder.append("3");
+			if (onMedium && onLarge) {
+				suffixBuilder.append("medium_large");
+			} else if (onLarge) {
+				suffixBuilder.append("large");
 			} else {
-				suffixBuilder.append("2");
+				suffixBuilder.append("medium");
 			}
 		}
 
-		return plainVariant(AGoodSnowman.id("block/snowball_" + number + suffixBuilder));
+		return plainVariant(AGoodSnowman.id("block/snowball_" + size.getSerializedName() + suffixBuilder));
 	}
 
 	public static void generateItemModels(ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {

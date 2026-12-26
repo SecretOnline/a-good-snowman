@@ -14,9 +14,9 @@ import org.jspecify.annotations.NonNull;
 public interface BaseSnowball {
 	EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 	BooleanProperty SNOWY = BlockStateProperties.SNOWY;
-	BooleanProperty SNOWBALL_1 = BooleanProperty.create("snowball_1");
-	BooleanProperty SNOWBALL_2 = BooleanProperty.create("snowball_2");
-	BooleanProperty SNOWBALL_3 = BooleanProperty.create("snowball_3");
+	BooleanProperty SNOWBALL_SMALL = BooleanProperty.create("snowball_small");
+	BooleanProperty SNOWBALL_MEDIUM = BooleanProperty.create("snowball_medium");
+	BooleanProperty SNOWBALL_LARGE = BooleanProperty.create("snowball_large");
 
 	static boolean hasMultipleSnowballs(BlockState state) {
 		return getNumberOfSnowballs(state) > 1;
@@ -38,15 +38,15 @@ public interface BaseSnowball {
 
 		double baseY = state.getValue(HALF).equals(DoubleBlockHalf.LOWER) ? 0 : -16;
 
-		if (state.getValue(SNOWBALL_3)) {
+		if (state.getValue(SNOWBALL_LARGE)) {
 			shape = Shapes.or(shape, Block.column(SnowballSize.LARGE.getSize(), baseY, baseY + SnowballSize.LARGE.getSize()));
 			baseY += SnowballSize.LARGE.getSize();
 		}
-		if (state.getValue(SNOWBALL_2)) {
+		if (state.getValue(SNOWBALL_MEDIUM)) {
 			shape = Shapes.or(shape, Block.column(SnowballSize.MEDIUM.getSize(), baseY, baseY + SnowballSize.MEDIUM.getSize()));
 			baseY += SnowballSize.MEDIUM.getSize();
 		}
-		if (state.getValue(SNOWBALL_1)) {
+		if (state.getValue(SNOWBALL_SMALL)) {
 			shape = Shapes.or(shape, Block.column(SnowballSize.SMALL.getSize(), baseY, baseY + SnowballSize.SMALL.getSize()));
 			baseY += SnowballSize.SMALL.getSize();
 		}
@@ -55,13 +55,13 @@ public interface BaseSnowball {
 	}
 
 	static SnowballSize getSmallestSize(BlockState state) {
-		if (state.getValueOrElse(SNOWBALL_1, false)) {
+		if (state.getValueOrElse(SNOWBALL_SMALL, false)) {
 			return SnowballSize.SMALL;
 		}
-		if (state.getValueOrElse(SNOWBALL_2, false)) {
+		if (state.getValueOrElse(SNOWBALL_MEDIUM, false)) {
 			return SnowballSize.MEDIUM;
 		}
-		if (state.getValueOrElse(SNOWBALL_3, false)) {
+		if (state.getValueOrElse(SNOWBALL_LARGE, false)) {
 			return SnowballSize.LARGE;
 		}
 
@@ -101,9 +101,9 @@ public interface BaseSnowball {
 
 		public BooleanProperty getProperty() {
 			return switch (this) {
-				case SMALL -> SNOWBALL_1;
-				case MEDIUM -> SNOWBALL_2;
-				case LARGE -> SNOWBALL_3;
+				case SMALL -> SNOWBALL_SMALL;
+				case MEDIUM -> SNOWBALL_MEDIUM;
+				case LARGE -> SNOWBALL_LARGE;
 			};
 		}
 

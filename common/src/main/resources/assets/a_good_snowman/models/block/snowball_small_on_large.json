@@ -2,7 +2,7 @@
   "textures": { "particle": "block/snow", "texture": "block/snow" },
   "elements": [
     {
-      "name": "snowball_1_on_3",
+      "name": "snowball_small_on_large",
       "from": [4, 12, 4],
       "to": [12, 20, 12],
       "rotation": { "angle": 0, "axis": "y", "origin": [4, 12, 4] },

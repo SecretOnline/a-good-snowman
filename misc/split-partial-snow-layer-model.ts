@@ -24,13 +24,13 @@ const PARTIAL_SNOW_LAYER_PARTS = [
   "partial_snow_layer_side_w",
 ];
 const SNOWBALL_PARTS = [
-  "snowball_1",
-  "snowball_2",
-  "snowball_3",
-  "snowball_1_on_3",
-  "snowball_2_on_3",
-  "snowball_1_on_2",
-  "snowball_1_on_3_2",
+  "snowball_small",
+  "snowball_medium",
+  "snowball_large",
+  "snowball_small_on_large",
+  "snowball_medium_on_large",
+  "snowball_small_on_medium",
+  "snowball_small_on_medium_large",
 ];
 
 const INPUT_FILE = resolve(
@@ -98,6 +98,6 @@ await writeBlockModelParts(SNOWBALL_PARTS);
 await writeItemModelCombined("partial_snow_layer", PARTIAL_SNOW_LAYER_PARTS, {
   parent: "block/thin_block",
 });
-await writeItemModelCombined("snowball", ["snowball_3"], {
+await writeItemModelCombined("snowball", ["snowball_large"], {
   parent: "block/block",
 });

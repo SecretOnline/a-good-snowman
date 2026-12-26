@@ -117,7 +117,7 @@
 			}
 		},
 		{
-			"name": "snowball_1",
+			"name": "snowball_small",
 			"from": [4, 0, 4],
 			"to": [12, 8, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [4, 0, 4]},
@@ -131,7 +131,7 @@
 			}
 		},
 		{
-			"name": "snowball_2",
+			"name": "snowball_medium",
 			"from": [3, 0, 3],
 			"to": [13, 10, 13],
 			"rotation": {"angle": 0, "axis": "y", "origin": [3, 0, 3]},
@@ -145,7 +145,7 @@
 			}
 		},
 		{
-			"name": "snowball_3",
+			"name": "snowball_large",
 			"from": [2, 0, 2],
 			"to": [14, 12, 14],
 			"rotation": {"angle": 0, "axis": "y", "origin": [2, 0, 2]},
@@ -159,7 +159,7 @@
 			}
 		},
 		{
-			"name": "snowball_1_on_2",
+			"name": "snowball_small_on_medium",
 			"from": [4, 10, 4],
 			"to": [12, 18, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [4, 10, 4]},
@@ -173,7 +173,7 @@
 			}
 		},
 		{
-			"name": "snowball_1_on_3",
+			"name": "snowball_small_on_large",
 			"from": [4, 12, 4],
 			"to": [12, 20, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [4, 12, 4]},
@@ -187,7 +187,7 @@
 			}
 		},
 		{
-			"name": "snowball_2_on_3",
+			"name": "snowball_medium_on_large",
 			"from": [3, 12, 3],
 			"to": [13, 22, 13],
 			"rotation": {"angle": 0, "axis": "y", "origin": [3, 12, 3]},
@@ -201,7 +201,7 @@
 			}
 		},
 		{
-			"name": "snowball_1_on_3_2",
+			"name": "snowball_small_on_medium_large",
 			"from": [4, 22, 4],
 			"to": [12, 30, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [4, 22, 4]},
@@ -238,21 +238,21 @@
 			"children": [8, 9, 10]
 		},
 		{
-			"name": "snowballs_on_2",
+			"name": "snowballs_on_medium",
 			"origin": [8, 8, 8],
 			"scope": 0,
 			"color": 0,
 			"children": [11]
 		},
 		{
-			"name": "snowballs_on_3",
+			"name": "snowballs_on_large",
 			"origin": [8, 8, 8],
 			"scope": 0,
 			"color": 0,
 			"children": [12, 13]
 		},
 		{
-			"name": "snowballs_on_3_2",
+			"name": "snowballs_on_medium_large",
 			"origin": [8, 8, 8],
 			"scope": 0,
 			"color": 0,
