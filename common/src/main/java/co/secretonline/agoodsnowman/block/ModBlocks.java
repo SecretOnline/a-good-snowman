@@ -1,0 +1,47 @@
+package co.secretonline.agoodsnowman.block;
+
+import co.secretonline.agoodsnowman.AGoodSnowman;
+import co.secretonline.agoodsnowman.platform.ServerServiceLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+
+import java.util.function.Supplier;
+
+public class ModBlocks {
+	private static final Identifier PARTIAL_SNOW_LAYER_ID = AGoodSnowman.id("partial_snow_layer");
+	public static final ResourceKey<Block> PARTIAL_SNOW_LAYER_KEY = ResourceKey.create(Registries.BLOCK, PARTIAL_SNOW_LAYER_ID);
+	public static final Supplier<Block> PARTIAL_SNOW_LAYER_BLOCK = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.BLOCK,
+		PARTIAL_SNOW_LAYER_ID,
+		() -> new PartialSnowLayerBlock(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.SNOW)
+			.noCollision()
+			.replaceable()
+			.forceSolidOff()
+			.strength(0.1F)
+			.requiresCorrectToolForDrops()
+			.sound(BlockSoundSets.SNOW)
+			.pushReaction(PushReaction.POPPED)
+			.setId(PARTIAL_SNOW_LAYER_KEY)));
+
+
+	public static final ResourceKey<Item> PARTIAL_SNOW_LAYER_ITEM_KEY = ResourceKey.create(Registries.ITEM, PARTIAL_SNOW_LAYER_ID);
+	public static final Supplier<Item> PARTIAL_SNOW_LAYER_ITEM = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.ITEM,
+		PARTIAL_SNOW_LAYER_ID,
+		() -> new BlockItem(PARTIAL_SNOW_LAYER_BLOCK.get(), new Item.Properties()
+			.useBlockDescriptionPrefix()
+			.setId(PARTIAL_SNOW_LAYER_ITEM_KEY)));
+
+	public static void initialize() {
+	}
+}

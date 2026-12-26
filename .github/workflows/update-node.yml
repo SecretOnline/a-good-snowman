@@ -1,0 +1,15 @@
+name: Node auto-update
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update-node:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: SecretOnline/minecraft-actions/.github/workflows/update-node.yml@c78f695610a99229621dc7ee46d01ed2bdae4065 # v2.5.1

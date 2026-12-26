@@ -1,0 +1,18 @@
+{
+  "name": "a-good-snowman",
+  "version": "1.0.0",
+  "description": "Build your own snowman by pushing snowballs around.",
+  "homepage": "https://github.com/SecretOnline/a-good-snowman#readme",
+  "bugs": {
+    "url": "https://github.com/SecretOnline/a-good-snowman/issues"
+  },
+  "license": "MPL-2.0",
+  "author": "secret_online",
+  "type": "module",
+  "dependencies": {
+    "prettier": "^3.10.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}

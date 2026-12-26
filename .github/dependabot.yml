@@ -22,6 +22,17 @@ updates:
       default-days: 7
       exclude:
         - "SecretOnline/*"
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      timezone: "Pacific/Auckland"
+    groups:
+      all:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:

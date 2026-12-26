@@ -1,0 +1,96 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_ne"
+      },
+      "when": {
+        "OR": [
+          {
+            "north": "true"
+          },
+          {
+            "east": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_nw"
+      },
+      "when": {
+        "OR": [
+          {
+            "north": "true"
+          },
+          {
+            "west": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_se"
+      },
+      "when": {
+        "OR": [
+          {
+            "south": "true"
+          },
+          {
+            "east": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_sw"
+      },
+      "when": {
+        "OR": [
+          {
+            "south": "true"
+          },
+          {
+            "west": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+      },
+      "when": {
+        "west": "true"
+      }
+    }
+  ]
+}
