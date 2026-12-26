@@ -10,5 +10,6 @@ public class NeoForgeAGoodSnowmanDataGenerator {
 
 	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
+		event.addProvider(NeoForgeAGoodSnowmanModelProvider::new);
 	}
 }

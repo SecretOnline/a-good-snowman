@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "a_good_snowman:item/snowball_mitten",
+    "layer1": "a_good_snowman:item/snowball_mitten_overlay"
+  }
+}
