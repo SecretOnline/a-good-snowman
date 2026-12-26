@@ -3,6 +3,8 @@ package co.secretonline.agoodsnowman.block;
 import co.secretonline.agoodsnowman.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -10,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -33,6 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.Function;
 
 public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowball {
@@ -134,6 +139,9 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		SnowballSize sizeToRemove = BaseSnowball.getSmallestSize(lowerState);
 		SnowballSize sizeToAdd = sizeToRemove;
 
+		boolean shouldFallAtDestination = false;
+		boolean survivesAtDestination = true;
+
 		// If this snowball is on top of another, then we also need to check the block in front and above to make sure it's free to move.
 		// If it's an existing snowball block whether it fits is checked below.
 		if (BaseSnowball.getNumberOfSnowballs(lowerState) > 1) {
@@ -196,6 +204,15 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			newDestinationState = newDestinationState
 				.setValue(PROPERTY_BY_DIRECTION.get(pushDirection.getOpposite()), false)
 				.setValue(sizeToAdd.getProperty(), true);
+
+			// The new state MUST be final at this point.
+			// Check to see whether the block should fall/break instead.
+			if (FallingBlock.isFree(level.getBlockState(destinationPos.below()))) {
+				shouldFallAtDestination = true;
+				survivesAtDestination = false;
+			} else if (!this.canSurvive(newDestinationState, level, destinationPos)) {
+				survivesAtDestination = false;
+			}
 		} else if (destinationState.is(ModBlocks.SNOWBALL_BLOCK.get()) && destinationState.getValue(HALF) == DoubleBlockHalf.LOWER) {
 			// The destination is the lower half of a snowball block, ensure that the snowball being pushed can actually go on top.
 			if (sizeToRemove.getSnowballOrdinal() >= BaseSnowball.getSmallestSize(destinationState).getSnowballOrdinal()) {
@@ -239,15 +256,25 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		if (BaseSnowball.getNumberOfSnowballs(newLowerState) == 1) {
 			level.setBlockAndUpdate(lowerBlockPos.above(), Blocks.AIR.defaultBlockState());
 		}
-		level.setBlockAndUpdate(destinationPos, newDestinationState);
-		if (BaseSnowball.getNumberOfSnowballs(newDestinationState) > 1) {
-			level.setBlockAndUpdate(destinationUpperPos, newDestinationState.setValue(HALF, DoubleBlockHalf.UPPER));
+
+		if (shouldFallAtDestination) {
+			FallingBlockEntity.fall(level, destinationPos, newDestinationState);
+		} else {
+			level.setBlockAndUpdate(destinationPos, newDestinationState);
+			if (!survivesAtDestination) {
+				level.destroyBlock(destinationPos, true, player);
+			}
+			if (survivesAtDestination && BaseSnowball.getNumberOfSnowballs(newDestinationState) > 1) {
+				level.setBlockAndUpdate(destinationUpperPos, newDestinationState.setValue(HALF, DoubleBlockHalf.UPPER));
+			}
 		}
 
-		SoundEvents.SNOW.placeSound()
-			.ifPresent(sound -> level.playSound(null, destinationPos, sound,
-				SoundSource.BLOCKS, 1.0F, 1.0F));
-		level.gameEvent(GameEvent.BLOCK_CHANGE, destinationPos, GameEvent.Context.of(player, newDestinationState));
+		Optional<Holder<SoundEvent>> soundOptional = survivesAtDestination ? SoundEvents.SNOW.placeSound() : SoundEvents.SNOW.breakSound();
+		soundOptional.ifPresent(sound -> level.playSound(null, destinationPos, sound,
+			SoundSource.BLOCKS, 1.0F, 1.0F));
+		if (survivesAtDestination) {
+			level.gameEvent(GameEvent.BLOCK_CHANGE, destinationPos, GameEvent.Context.of(player, newDestinationState));
+		}
 		level.gameEvent(GameEvent.BLOCK_CHANGE, lowerBlockPos, GameEvent.Context.of(player, newLowerState));
 
 		return InteractionResult.SUCCESS_SERVER;
