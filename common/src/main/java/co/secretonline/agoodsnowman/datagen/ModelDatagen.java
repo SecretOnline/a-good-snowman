@@ -36,26 +36,10 @@ public class ModelDatagen {
 
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block) {
 		return MultiPartGenerator.multiPart(block)
-			.with(
-				or(
-					condition().term(BlockStateProperties.NORTH, true),
-					condition().term(BlockStateProperties.EAST, true)),
-				partialSnowLayerPartVariant("corner_ne"))
-			.with(
-				or(
-					condition().term(BlockStateProperties.NORTH, true),
-					condition().term(BlockStateProperties.WEST, true)),
-				partialSnowLayerPartVariant("corner_nw"))
-			.with(
-				or(
-					condition().term(BlockStateProperties.SOUTH, true),
-					condition().term(BlockStateProperties.EAST, true)),
-				partialSnowLayerPartVariant("corner_se"))
-			.with(
-				or(
-					condition().term(BlockStateProperties.SOUTH, true),
-					condition().term(BlockStateProperties.WEST, true)),
-				partialSnowLayerPartVariant("corner_sw"))
+			.with(partialSnowLayerPartVariant("corner_ne"))
+			.with(partialSnowLayerPartVariant("corner_nw"))
+			.with(partialSnowLayerPartVariant("corner_se"))
+			.with(partialSnowLayerPartVariant("corner_sw"))
 			.with(
 				condition().term(BlockStateProperties.NORTH, true),
 				partialSnowLayerPartVariant("side_n"))

@@ -14,22 +14,21 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 
-public class PartialSnowLayerBlock extends Block {
-	public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
-	public static final BooleanProperty EAST = BlockStateProperties.EAST;
-	public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
-	public static final BooleanProperty WEST = BlockStateProperties.WEST;
+import java.util.function.Function;
+
+public class PartialSnowLayerBlock extends Block implements PartialSnow {
 
 	private static final VoxelShape SHAPE_COLLISION = Block.column(16, 0, 0);
 	private static final VoxelShape SHAPE_VISUAL = Block.column(16, 0, 2);
+
+	private final Function<BlockState, VoxelShape> shapes = makeShapes();
 
 	protected PartialSnowLayerBlock(final Properties properties) {
 		super(properties);
@@ -40,6 +39,10 @@ public class PartialSnowLayerBlock extends Block {
 			.setValue(WEST, true));
 	}
 
+	protected Function<BlockState, VoxelShape> makeShapes() {
+		return this.getShapeForEachState(PartialSnow::getPartialSnowVoxelShape);
+	}
+
 	@Override
 	protected boolean isPathfindable(final @NonNull BlockState state, final @NonNull PathComputationType type) {
 		return type == PathComputationType.LAND;
@@ -47,22 +50,22 @@ public class PartialSnowLayerBlock extends Block {
 
 	@Override
 	protected @NonNull VoxelShape getShape(final @NonNull BlockState state, final @NonNull BlockGetter level, final @NonNull BlockPos pos, final @NonNull CollisionContext context) {
-		return SHAPE_VISUAL;
+		return shapes.apply(state);
 	}
 
 	@Override
 	protected @NonNull VoxelShape getCollisionShape(final @NonNull BlockState state, final @NonNull BlockGetter level, final @NonNull BlockPos pos, final @NonNull CollisionContext context) {
-		return SHAPE_COLLISION;
+		return Shapes.empty();
 	}
 
 	@Override
 	protected @NonNull VoxelShape getBlockSupportShape(final @NonNull BlockState state, final @NonNull BlockGetter level, final @NonNull BlockPos pos) {
-		return SHAPE_VISUAL;
+		return shapes.apply(state);
 	}
 
 	@Override
 	protected @NonNull VoxelShape getVisualShape(final @NonNull BlockState state, final @NonNull BlockGetter level, final @NonNull BlockPos pos, final @NonNull CollisionContext context) {
-		return SHAPE_VISUAL;
+		return shapes.apply(state);
 	}
 
 	@Override
