@@ -2,7 +2,7 @@
   "textures": { "particle": "block/snow", "texture": "block/snow" },
   "elements": [
     {
-      "name": "corner_nw",
+      "name": "partial_snow_layer_corner_nw",
       "from": [0, 0, 0],
       "to": [2, 2, 2],
       "faces": {
@@ -15,7 +15,7 @@
       }
     },
     {
-      "name": "corner_ne",
+      "name": "partial_snow_layer_corner_ne",
       "from": [14, 0, 0],
       "to": [16, 2, 2],
       "rotation": { "angle": 0, "axis": "y", "origin": [14, 0, 0] },
@@ -29,7 +29,7 @@
       }
     },
     {
-      "name": "corner_sw",
+      "name": "partial_snow_layer_corner_sw",
       "from": [0, 0, 14],
       "to": [2, 2, 16],
       "rotation": { "angle": 0, "axis": "y", "origin": [0, 0, 14] },
@@ -43,7 +43,7 @@
       }
     },
     {
-      "name": "corner_se",
+      "name": "partial_snow_layer_corner_se",
       "from": [14, 0, 14],
       "to": [16, 2, 16],
       "rotation": { "angle": 0, "axis": "y", "origin": [14, 0, 14] },
@@ -57,7 +57,7 @@
       }
     },
     {
-      "name": "side_n",
+      "name": "partial_snow_layer_side_n",
       "from": [2, 0, 0],
       "to": [14, 2, 2],
       "rotation": { "angle": 0, "axis": "y", "origin": [2, 0, 0] },
@@ -71,7 +71,7 @@
       }
     },
     {
-      "name": "side_s",
+      "name": "partial_snow_layer_side_s",
       "from": [2, 0, 14],
       "to": [14, 2, 16],
       "rotation": { "angle": 0, "axis": "y", "origin": [2, 0, 14] },
@@ -85,7 +85,7 @@
       }
     },
     {
-      "name": "side_w",
+      "name": "partial_snow_layer_side_w",
       "from": [0, 0, 2],
       "to": [2, 2, 14],
       "rotation": { "angle": 0, "axis": "y", "origin": [0, 0, 2] },
@@ -99,7 +99,7 @@
       }
     },
     {
-      "name": "side_e",
+      "name": "partial_snow_layer_side_e",
       "from": [14, 0, 2],
       "to": [16, 2, 14],
       "rotation": { "angle": 0, "axis": "y", "origin": [14, 0, 2] },

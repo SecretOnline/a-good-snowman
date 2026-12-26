@@ -33,7 +33,6 @@ public class ModBlocks {
 			.pushReaction(PushReaction.POPPED)
 			.setId(PARTIAL_SNOW_LAYER_KEY)));
 
-
 	public static final ResourceKey<Item> PARTIAL_SNOW_LAYER_ITEM_KEY = ResourceKey.create(Registries.ITEM, PARTIAL_SNOW_LAYER_ID);
 	public static final Supplier<Item> PARTIAL_SNOW_LAYER_ITEM = ServerServiceLoader.REGISTRY.register(
 		BuiltInRegistries.ITEM,
@@ -41,6 +40,30 @@ public class ModBlocks {
 		() -> new BlockItem(PARTIAL_SNOW_LAYER_BLOCK.get(), new Item.Properties()
 			.useBlockDescriptionPrefix()
 			.setId(PARTIAL_SNOW_LAYER_ITEM_KEY)));
+
+	private static final Identifier SNOWBALL_ID = AGoodSnowman.id("snowball");
+	public static final ResourceKey<Block> SNOWBALL_KEY = ResourceKey.create(Registries.BLOCK, SNOWBALL_ID);
+	public static final Supplier<Block> SNOWBALL_BLOCK = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.BLOCK,
+		SNOWBALL_ID,
+		() -> new SnowballBlock(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.SNOW)
+			.noCollision()
+			.replaceable()
+			.forceSolidOff()
+			.strength(0.1F)
+			.requiresCorrectToolForDrops()
+			.sound(BlockSoundSets.SNOW)
+			.pushReaction(PushReaction.POPPED)
+			.setId(SNOWBALL_KEY)));
+
+	public static final ResourceKey<Item> SNOWBALL_ITEM_KEY = ResourceKey.create(Registries.ITEM, SNOWBALL_ID);
+	public static final Supplier<Item> SNOWBALL_ITEM = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.ITEM,
+		SNOWBALL_ID,
+		() -> new BlockItem(SNOWBALL_BLOCK.get(), new Item.Properties()
+			.useBlockDescriptionPrefix()
+			.setId(SNOWBALL_ITEM_KEY)));
 
 	public static void initialize() {
 	}

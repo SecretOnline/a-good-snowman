@@ -2,7 +2,7 @@
   "textures": { "particle": "block/snow", "texture": "block/snow" },
   "elements": [
     {
-      "name": "side_w",
+      "name": "partial_snow_layer_side_w",
       "from": [0, 0, 2],
       "to": [2, 2, 14],
       "rotation": { "angle": 0, "axis": "y", "origin": [0, 0, 2] },

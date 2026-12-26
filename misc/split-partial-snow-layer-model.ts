@@ -14,14 +14,23 @@ type SimpleModel = {
 };
 
 const PARTIAL_SNOW_LAYER_PARTS = [
-  "corner_ne",
-  "corner_nw",
-  "corner_se",
-  "corner_sw",
-  "side_n",
-  "side_e",
-  "side_s",
-  "side_w",
+  "partial_snow_layer_corner_ne",
+  "partial_snow_layer_corner_nw",
+  "partial_snow_layer_corner_se",
+  "partial_snow_layer_corner_sw",
+  "partial_snow_layer_side_n",
+  "partial_snow_layer_side_e",
+  "partial_snow_layer_side_s",
+  "partial_snow_layer_side_w",
+];
+const SNOWBALL_PARTS = [
+  "snowball_1",
+  "snowball_2",
+  "snowball_3",
+  "snowball_1_on_3",
+  "snowball_2_on_3",
+  "snowball_1_on_2",
+  "snowball_1_on_3_2",
 ];
 
 const INPUT_FILE = resolve(
@@ -44,14 +53,14 @@ const baseModel: SimpleModel = JSON.parse(
 await mkdir(OUTPUT_DIR, { recursive: true });
 await mkdir(ITEM_OUTPUT_DIR, { recursive: true });
 
-async function writeBlockModelParts(prefix: string, parts: string[]) {
+async function writeBlockModelParts(parts: string[]) {
   for (const part of parts) {
     const element = baseModel.elements.find((element) => element.name === part);
     if (!element) {
       throw new Error(`No element named ${part} in ${INPUT_FILE}`);
     }
 
-    const filename = `${prefix}_${part}.json`;
+    const filename = `${part}.json`;
     const newModel: SimpleModel = {
       textures: baseModel.textures,
       elements: [element],
@@ -84,7 +93,11 @@ async function writeItemModelCombined(
   await writeFile(resolve(OUTPUT_DIR, filename), contents);
 }
 
-await writeBlockModelParts("partial_snow_layer", PARTIAL_SNOW_LAYER_PARTS);
+await writeBlockModelParts(PARTIAL_SNOW_LAYER_PARTS);
+await writeBlockModelParts(SNOWBALL_PARTS);
 await writeItemModelCombined("partial_snow_layer", PARTIAL_SNOW_LAYER_PARTS, {
   parent: "block/thin_block",
+});
+await writeItemModelCombined("snowball", ["snowball_3"], {
+  parent: "block/block",
 });

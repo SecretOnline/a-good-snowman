@@ -1,6 +1,7 @@
 package co.secretonline.agoodsnowman.datagen;
 
 import co.secretonline.agoodsnowman.AGoodSnowman;
+import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.block.ModBlocks;
 import co.secretonline.agoodsnowman.item.ModItems;
 import net.minecraft.client.color.item.Dye;
@@ -26,12 +27,49 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public class ModelDatagen {
-	private static Identifier createSnowTemplate(String part) {
-		return AGoodSnowman.id("block/partial_snow_layer_" + part);
-	}
 
 	public static void generateBlockModels(Consumer<BlockModelDefinitionGenerator> blockStateOutput, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {
 		blockStateOutput.accept(createPartialSnowLayerGenerator(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get()));
+
+		MultiPartGenerator snowballGenerator = createPartialSnowLayerGenerator(ModBlocks.SNOWBALL_BLOCK.get())
+			.with(
+				condition().term(BaseSnowball.SNOWBALL_3, true),
+				snowballPartVariant(3, false, false))
+			.with(
+				and(
+					condition().term(BaseSnowball.SNOWBALL_2, true),
+					condition().term(BaseSnowball.SNOWBALL_3, false)),
+				snowballPartVariant(2, false, false))
+			.with(
+				and(
+					condition().term(BaseSnowball.SNOWBALL_2, true),
+					condition().term(BaseSnowball.SNOWBALL_3, true)),
+				snowballPartVariant(2, false, true))
+			.with(
+				and(
+					condition().term(BaseSnowball.SNOWBALL_1, true),
+					condition().term(BaseSnowball.SNOWBALL_2, false),
+					condition().term(BaseSnowball.SNOWBALL_3, false)),
+				snowballPartVariant(2, false, false))
+			.with(
+				and(
+					condition().term(BaseSnowball.SNOWBALL_1, true),
+					condition().term(BaseSnowball.SNOWBALL_2, true),
+					condition().term(BaseSnowball.SNOWBALL_3, false)),
+				snowballPartVariant(2, true, false))
+			.with(
+				and(
+					condition().term(BaseSnowball.SNOWBALL_1, true),
+					condition().term(BaseSnowball.SNOWBALL_2, false),
+					condition().term(BaseSnowball.SNOWBALL_3, true)),
+				snowballPartVariant(2, false, true))
+			.with(
+				and(
+					condition().term(BaseSnowball.SNOWBALL_1, true),
+					condition().term(BaseSnowball.SNOWBALL_2, true),
+					condition().term(BaseSnowball.SNOWBALL_3, true)),
+				snowballPartVariant(2, true, true));
+		blockStateOutput.accept(snowballGenerator);
 	}
 
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block) {
@@ -79,13 +117,30 @@ public class ModelDatagen {
 	}
 
 	private static MultiVariant partialSnowLayerPartVariant(String part) {
-		return plainVariant(createSnowTemplate(part));
+		return plainVariant(AGoodSnowman.id("block/partial_snow_layer_" + part));
+	}
+
+	private static MultiVariant snowballPartVariant(int number, boolean on2, boolean on3) {
+		StringBuilder suffixBuilder = new StringBuilder();
+		if (on2 || on3) {
+			suffixBuilder.append("_on_");
+			if (on2 && on3) {
+				suffixBuilder.append("3_2");
+			} else if (on3) {
+				suffixBuilder.append("3");
+			} else {
+				suffixBuilder.append("2");
+			}
+		}
+
+		return plainVariant(AGoodSnowman.id("block/snowball_" + number + suffixBuilder));
 	}
 
 	public static void generateItemModels(ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {
 		tintedItem(ModItems.SNOWBALL_MITTEN_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput, modelOutput);
 
 		simpleBlock(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get(), itemModelOutput);
+		simpleBlock(ModBlocks.SNOWBALL_BLOCK.get(), itemModelOutput);
 	}
 
 	private static void tintedItem(Item item, int defaultColor, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {

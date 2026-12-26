@@ -1,0 +1,19 @@
+{
+  "textures": { "particle": "block/snow", "texture": "block/snow" },
+  "elements": [
+    {
+      "name": "snowball_1_on_3_2",
+      "from": [4, 22, 4],
+      "to": [12, 30, 12],
+      "rotation": { "angle": 0, "axis": "y", "origin": [4, 22, 4] },
+      "faces": {
+        "north": { "uv": [4, 8, 12, 16], "texture": "#texture" },
+        "east": { "uv": [4, 8, 12, 16], "texture": "#texture" },
+        "south": { "uv": [4, 8, 12, 16], "texture": "#texture" },
+        "west": { "uv": [4, 8, 12, 16], "texture": "#texture" },
+        "up": { "uv": [4, 4, 12, 12], "texture": "#texture" },
+        "down": { "uv": [4, 4, 12, 12], "texture": "#texture" }
+      }
+    }
+  ]
+}

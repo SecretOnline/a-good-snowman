@@ -2,7 +2,7 @@
   "textures": { "particle": "block/snow", "texture": "block/snow" },
   "elements": [
     {
-      "name": "corner_nw",
+      "name": "partial_snow_layer_corner_nw",
       "from": [0, 0, 0],
       "to": [2, 2, 2],
       "faces": {

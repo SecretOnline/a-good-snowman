@@ -12,7 +12,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Map;
 
-public interface PartialSnow {
+public interface BasePartialSnow {
 	BooleanProperty NORTH = BlockStateProperties.NORTH;
 	BooleanProperty EAST = BlockStateProperties.EAST;
 	BooleanProperty SOUTH = BlockStateProperties.SOUTH;

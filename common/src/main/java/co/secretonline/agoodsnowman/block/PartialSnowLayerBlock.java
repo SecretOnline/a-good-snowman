@@ -23,10 +23,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.function.Function;
 
-public class PartialSnowLayerBlock extends Block implements PartialSnow {
-
-	private static final VoxelShape SHAPE_COLLISION = Block.column(16, 0, 0);
-	private static final VoxelShape SHAPE_VISUAL = Block.column(16, 0, 2);
+public class PartialSnowLayerBlock extends Block implements BasePartialSnow {
 
 	private final Function<BlockState, VoxelShape> shapes = makeShapes();
 
@@ -40,7 +37,7 @@ public class PartialSnowLayerBlock extends Block implements PartialSnow {
 	}
 
 	protected Function<BlockState, VoxelShape> makeShapes() {
-		return this.getShapeForEachState(PartialSnow::getPartialSnowVoxelShape);
+		return this.getShapeForEachState(BasePartialSnow::getPartialSnowVoxelShape);
 	}
 
 	@Override
