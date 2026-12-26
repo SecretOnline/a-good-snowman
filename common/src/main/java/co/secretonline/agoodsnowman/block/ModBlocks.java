@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -48,9 +49,6 @@ public class ModBlocks {
 		SNOWBALL_ID,
 		() -> new SnowballBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.SNOW)
-			.noCollision()
-			.replaceable()
-			.forceSolidOff()
 			.strength(0.1F)
 			.requiresCorrectToolForDrops()
 			.sound(BlockSoundSets.SNOW)

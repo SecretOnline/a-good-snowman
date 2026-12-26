@@ -1,10 +1,16 @@
 package co.secretonline.agoodsnowman.block;
 
+import co.secretonline.agoodsnowman.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -17,7 +23,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -27,6 +36,9 @@ import java.util.Arrays;
 import java.util.function.Function;
 
 public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowball {
+	// Angles for pushing.
+	private static final double MAX_FACING_ANGLE_COS = Math.cos(Math.toRadians(30));
+	private static final double MAX_APPROACH_ANGLE_COS = Math.cos(Math.toRadians(50));
 
 	private final Function<BlockState, VoxelShape> collisionShapes = makeShapes(NORTH, EAST, SOUTH, WEST, SNOWY);
 	private final Function<BlockState, VoxelShape> shapes = makeShapes();
@@ -94,6 +106,154 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 	}
 
 	@Override
+	protected @NonNull InteractionResult useItemOn(ItemStack itemStack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hitResult) {
+		if (!itemStack.is(ModItems.SNOWBALL_MITTEN_ITEM.get())) {
+			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+		}
+
+		BlockPos lowerBlockPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+		Direction pushDirection = player.getDirection();
+		Vec3 push = Vec3.atLowerCornerOf(pushDirection.getUnitVec3i());
+
+		Vec3 facing = Vec3.directionFromRotation(0, player.getYRot());
+		Vec3 toBlock = Vec3.atCenterOf(lowerBlockPos).subtract(player.position()).multiply(1, 0, 1).normalize();
+
+		if (facing.dot(push) < MAX_FACING_ANGLE_COS || toBlock.dot(push) < MAX_APPROACH_ANGLE_COS) {
+			return InteractionResult.PASS;
+		}
+
+		// Check to see if the push can actually happen. The block being pushed to must be replaceable, and if this is an upper
+		// snowball then the block above the destination must also be replaceable (even if it doesn't get replaced) and must not
+		// contain a snowball of the current size.
+		BlockState lowerState = level.getBlockState(lowerBlockPos);
+		BlockPos destinationPos = lowerBlockPos.relative(pushDirection);
+		BlockState destinationState = level.getBlockState(destinationPos);
+		BlockPos destinationUpperPos = destinationPos.above();
+		BlockState destinationUpperState = level.getBlockState(destinationUpperPos);
+
+		SnowballSize sizeToRemove = BaseSnowball.getSmallestSize(lowerState);
+		SnowballSize sizeToAdd = sizeToRemove;
+
+		// If this snowball is on top of another, then we also need to check the block in front and above to make sure it's free to move.
+		// If it's an existing snowball block whether it fits is checked below.
+		if (BaseSnowball.getNumberOfSnowballs(lowerState) > 1) {
+			if (!(destinationUpperState.canBeReplaced() || (destinationUpperState.getBlock() instanceof SnowballBlock))) {
+				return InteractionResult.PASS;
+			}
+		}
+
+		// The current block with either be a snowball block with fewer snowballs, or empty (and become a partial layer).
+		BlockState newLowerState = lowerState
+			.setValue(sizeToRemove.getProperty(), false)
+			.setValue(PROPERTY_BY_DIRECTION.get(pushDirection), false);
+		if (BaseSnowball.getNumberOfSnowballs(newLowerState) == 0) {
+			if (newLowerState.getValue(SNOWY)) {
+				newLowerState = ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get()
+					.defaultBlockState()
+					.setValue(NORTH, newLowerState.getValue(NORTH))
+					.setValue(EAST, newLowerState.getValue(EAST))
+					.setValue(SOUTH, newLowerState.getValue(SOUTH))
+					.setValue(WEST, newLowerState.getValue(WEST));
+			} else {
+				newLowerState = Blocks.AIR.defaultBlockState();
+			}
+		}
+
+		BlockState newDestinationState;
+		if (destinationState.canBeReplaced()) {
+			// In order for snow to be replaced, it must be a single layer.
+			newDestinationState = defaultBlockState()
+				.setValue(NORTH, false)
+				.setValue(EAST, false)
+				.setValue(SOUTH, false)
+				.setValue(WEST, false)
+				.setValue(HALF, DoubleBlockHalf.LOWER)
+				.setValue(SNOWY, false)
+				.setValue(SNOWBALL_1, false)
+				.setValue(SNOWBALL_2, false)
+				.setValue(SNOWBALL_3, false);
+
+			if (destinationState.getBlock() == Blocks.SNOW) {
+				sizeToAdd = sizeToRemove.next();
+				newDestinationState = newDestinationState
+					.setValue(NORTH, true)
+					.setValue(EAST, true)
+					.setValue(SOUTH, true)
+					.setValue(WEST, true)
+					.setValue(SNOWY, true);
+			}
+
+			if (destinationState.getBlock() == ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get()) {
+				newDestinationState = newDestinationState
+					.setValue(NORTH, destinationState.getValue(NORTH))
+					.setValue(EAST, destinationState.getValue(EAST))
+					.setValue(SOUTH, destinationState.getValue(SOUTH))
+					.setValue(WEST, destinationState.getValue(WEST))
+					.setValue(SNOWY, true);
+			}
+
+			// Override new properties based on the push.
+			newDestinationState = newDestinationState
+				.setValue(PROPERTY_BY_DIRECTION.get(pushDirection.getOpposite()), false)
+				.setValue(sizeToAdd.getProperty(), true);
+		} else if (destinationState.is(ModBlocks.SNOWBALL_BLOCK.get()) && destinationState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+			// The destination is the lower half of a snowball block, ensure that the snowball being pushed can actually go on top.
+			if (sizeToRemove.getSnowballOrdinal() >= BaseSnowball.getSmallestSize(destinationState).getSnowballOrdinal()) {
+				return InteractionResult.PASS;
+			}
+
+			// Now make sure the block above can actually accept it.
+			if (destinationUpperState.is(ModBlocks.SNOWBALL_BLOCK.get())) {
+				if (destinationUpperState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+					// The block above is a snowball but is not the upper half, this is invalid and should not happen.
+					return InteractionResult.PASS;
+				}
+			} else if (!destinationUpperState.canBeReplaced()) {
+				// The block above is not a snowball but can't be replaced, so we can't replace it.
+				return InteractionResult.PASS;
+			}
+
+			// And make sure that the block above the current snowball's base is either part of this snowball or replaceable.
+			BlockPos upperBlockPos = lowerBlockPos.above();
+			BlockState upperState = level.getBlockState(upperBlockPos);
+			if (upperState.getBlock() == ModBlocks.SNOWBALL_BLOCK.get()) {
+				if (upperState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+					return InteractionResult.PASS;
+				}
+			} else if (!upperState.canBeReplaced()) {
+				return InteractionResult.PASS;
+			}
+
+			newDestinationState = destinationState
+				.setValue(PROPERTY_BY_DIRECTION.get(pushDirection.getOpposite()), false)
+				.setValue(sizeToAdd.getProperty(), true);
+		} else {
+			return InteractionResult.PASS;
+		}
+
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+
+		level.setBlockAndUpdate(lowerBlockPos, newLowerState);
+		if (BaseSnowball.getNumberOfSnowballs(newLowerState) == 1) {
+			level.setBlockAndUpdate(lowerBlockPos.above(), Blocks.AIR.defaultBlockState());
+		}
+		level.setBlockAndUpdate(destinationPos, newDestinationState);
+		if (BaseSnowball.getNumberOfSnowballs(newDestinationState) > 1) {
+			level.setBlockAndUpdate(destinationUpperPos, newDestinationState.setValue(HALF, DoubleBlockHalf.UPPER));
+		}
+
+		SoundEvents.SNOW.placeSound()
+			.ifPresent(sound -> level.playSound(null, destinationPos, sound,
+				SoundSource.BLOCKS, 1.0F, 1.0F));
+		level.gameEvent(GameEvent.BLOCK_CHANGE, destinationPos, GameEvent.Context.of(player, newDestinationState));
+		level.gameEvent(GameEvent.BLOCK_CHANGE, lowerBlockPos, GameEvent.Context.of(player, newLowerState));
+
+		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	@Override
 	protected boolean canSurvive(final @NonNull BlockState state, final LevelReader level, final BlockPos pos) {
 		BlockState belowState = level.getBlockState(pos.below());
 		if (state.getValue(HALF).equals(DoubleBlockHalf.UPPER)) {
@@ -131,6 +291,11 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			}
 
 			return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+		}
+		// If this is the upper block, copy its state.
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER && level.getBlockState(pos.below()).getBlock() == ModBlocks.SNOWBALL_BLOCK.get()) {
+			return level.getBlockState(pos.below())
+				.setValue(HALF, DoubleBlockHalf.UPPER);
 		}
 
 		return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
