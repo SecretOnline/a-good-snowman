@@ -167,7 +167,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 
 		// Check to see if the above block was destroyed.
 		if (directionToNeighbour == Direction.UP) {
-			if (BaseSnowball.hasMultipleSnowballs(state) && level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWMAN_BLOCK.get()) {
+			if (level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWMAN_BLOCK.get()) {
 				return Blocks.AIR.defaultBlockState();
 			}
 
@@ -196,9 +196,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 
 	@Override
 	public void setPlacedBy(final @NonNull Level level, final @NonNull BlockPos pos, final @NonNull BlockState state, final LivingEntity by, final @NonNull ItemStack itemStack) {
-		if (BaseSnowball.hasMultipleSnowballs(state)) {
-			level.setBlockAndUpdate(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER));
-		}
+		level.setBlockAndUpdate(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER));
 	}
 
 	@Override
