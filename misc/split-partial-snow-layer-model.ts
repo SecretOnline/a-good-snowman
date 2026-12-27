@@ -101,3 +101,14 @@ await writeItemModelCombined("partial_snow_layer", PARTIAL_SNOW_LAYER_PARTS, {
 await writeItemModelCombined("snowball", ["snowball_large"], {
   parent: "block/block",
 });
+await writeItemModelCombined(
+  "snowman",
+  [
+    "snowball_large",
+    "snowball_medium_on_large",
+    "snowball_small_on_medium_large",
+  ],
+  {
+    parent: "block/block",
+  },
+);

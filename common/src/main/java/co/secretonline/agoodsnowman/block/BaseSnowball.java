@@ -34,19 +34,27 @@ public interface BaseSnowball {
 	}
 
 	static VoxelShape getSnowballVoxelShape(BlockState state) {
+		return getSnowballVoxelShape(
+			state.getValue(SNOWBALL_SMALL),
+			state.getValue(SNOWBALL_MEDIUM),
+			state.getValue(SNOWBALL_LARGE),
+			state.getValue(HALF) == DoubleBlockHalf.LOWER);
+	}
+
+	static VoxelShape getSnowballVoxelShape(boolean hasSmall, boolean hasMedium, boolean hasLarge, boolean isLower) {
 		VoxelShape shape = Shapes.empty();
 
-		double baseY = state.getValue(HALF).equals(DoubleBlockHalf.LOWER) ? 0 : -16;
+		double baseY = isLower ? 0 : -16;
 
-		if (state.getValue(SNOWBALL_LARGE)) {
+		if (hasLarge) {
 			shape = Shapes.or(shape, Block.column(SnowballSize.LARGE.getSize(), baseY, baseY + SnowballSize.LARGE.getSize()));
 			baseY += SnowballSize.LARGE.getSize();
 		}
-		if (state.getValue(SNOWBALL_MEDIUM)) {
+		if (hasMedium) {
 			shape = Shapes.or(shape, Block.column(SnowballSize.MEDIUM.getSize(), baseY, baseY + SnowballSize.MEDIUM.getSize()));
 			baseY += SnowballSize.MEDIUM.getSize();
 		}
-		if (state.getValue(SNOWBALL_SMALL)) {
+		if (hasSmall) {
 			shape = Shapes.or(shape, Block.column(SnowballSize.SMALL.getSize(), baseY, baseY + SnowballSize.SMALL.getSize()));
 			baseY += SnowballSize.SMALL.getSize();
 		}

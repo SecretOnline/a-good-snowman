@@ -106,11 +106,6 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 	}
 
 	@Override
-	protected boolean useShapeForLightOcclusion(final @NonNull BlockState state) {
-		return true;
-	}
-
-	@Override
 	protected @NonNull InteractionResult useItemOn(ItemStack itemStack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hitResult) {
 		if (!itemStack.is(ModItems.SNOWBALL_MITTEN_ITEM.get())) {
 			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);

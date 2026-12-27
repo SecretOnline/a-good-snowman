@@ -1,0 +1,152 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_ne"
+      },
+      "when": {
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_nw"
+      },
+      "when": {
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_se"
+      },
+      "when": {
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_corner_sw"
+      },
+      "when": {
+        "AND": [
+          {
+            "snowy": "true"
+          },
+          {
+            "half": "lower"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+      },
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
+          },
+          {
+            "north": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+      },
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
+          },
+          {
+            "east": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+      },
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
+          },
+          {
+            "south": "true"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+      },
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "snowy": "true"
+              },
+              {
+                "half": "lower"
+              }
+            ]
+          },
+          {
+            "west": "true"
+          }
+        ]
+      }
+    }
+  ]
+}

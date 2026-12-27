@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -49,6 +48,7 @@ public class ModBlocks {
 		SNOWBALL_ID,
 		() -> new SnowballBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.SNOW)
+			.noOcclusion()
 			.strength(0.1F)
 			.requiresCorrectToolForDrops()
 			.sound(BlockSoundSets.SNOW)
@@ -62,6 +62,28 @@ public class ModBlocks {
 		() -> new BlockItem(SNOWBALL_BLOCK.get(), new Item.Properties()
 			.useBlockDescriptionPrefix()
 			.setId(SNOWBALL_ITEM_KEY)));
+
+	private static final Identifier SNOWMAN_ID = AGoodSnowman.id("snowman");
+	public static final ResourceKey<Block> SNOWMAN_KEY = ResourceKey.create(Registries.BLOCK, SNOWMAN_ID);
+	public static final Supplier<Block> SNOWMAN_BLOCK = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.BLOCK,
+		SNOWMAN_ID,
+		() -> new SnowmanBlock(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.SNOW)
+			.noOcclusion()
+			.strength(0.1F)
+			.requiresCorrectToolForDrops()
+			.sound(BlockSoundSets.SNOW)
+			.pushReaction(PushReaction.POPPED)
+			.setId(SNOWMAN_KEY)));
+
+	public static final ResourceKey<Item> SNOWMAN_ITEM_KEY = ResourceKey.create(Registries.ITEM, SNOWMAN_ID);
+	public static final Supplier<Item> SNOWMAN_ITEM = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.ITEM,
+		SNOWMAN_ID,
+		() -> new BlockItem(SNOWMAN_BLOCK.get(), new Item.Properties()
+			.useBlockDescriptionPrefix()
+			.setId(SNOWMAN_ITEM_KEY)));
 
 	public static void initialize() {
 	}

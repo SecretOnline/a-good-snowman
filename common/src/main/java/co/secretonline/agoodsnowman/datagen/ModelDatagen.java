@@ -85,6 +85,14 @@ public class ModelDatagen {
 					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
 				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, true, true));
 		blockStateOutput.accept(snowballGenerator);
+
+		// Snowball rendering happens in the block entity renderer
+		MultiPartGenerator snowmanGenerator = createPartialSnowLayerGenerator(
+			ModBlocks.SNOWMAN_BLOCK.get(),
+			and(
+				condition().term(BaseSnowball.SNOWY, true),
+				condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER)));
+		blockStateOutput.accept(snowmanGenerator);
 	}
 
 
