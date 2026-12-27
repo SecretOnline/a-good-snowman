@@ -3,6 +3,7 @@ package co.secretonline.agoodsnowman.datagen;
 import co.secretonline.agoodsnowman.AGoodSnowman;
 import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.block.ModBlocks;
+import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
 import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.data.models.ItemModelOutput;
@@ -43,47 +44,47 @@ public class ModelDatagen {
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
-				snowballPartVariant(BaseSnowball.SnowballSize.LARGE, false, false))
+				snowballPartVariant(SnowballSize.LARGE, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, false)),
-				snowballPartVariant(BaseSnowball.SnowballSize.MEDIUM, false, false))
+				snowballPartVariant(SnowballSize.MEDIUM, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
-				snowballPartVariant(BaseSnowball.SnowballSize.MEDIUM, false, true))
+				snowballPartVariant(SnowballSize.MEDIUM, false, true))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
 					condition().term(BaseSnowball.SNOWBALL_MEDIUM, false),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, false)),
-				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, false, false))
+				snowballPartVariant(SnowballSize.SMALL, false, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
 					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, false)),
-				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, true, false))
+				snowballPartVariant(SnowballSize.SMALL, true, false))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
 					condition().term(BaseSnowball.SNOWBALL_MEDIUM, false),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
-				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, false, true))
+				snowballPartVariant(SnowballSize.SMALL, false, true))
 			.with(
 				and(
 					condition().term(BaseSnowball.HALF, DoubleBlockHalf.LOWER),
 					condition().term(BaseSnowball.SNOWBALL_SMALL, true),
 					condition().term(BaseSnowball.SNOWBALL_MEDIUM, true),
 					condition().term(BaseSnowball.SNOWBALL_LARGE, true)),
-				snowballPartVariant(BaseSnowball.SnowballSize.SMALL, true, true));
+				snowballPartVariant(SnowballSize.SMALL, true, true));
 		blockStateOutput.accept(snowballGenerator);
 
 		// Snowball rendering happens in the block entity renderer
@@ -179,7 +180,7 @@ public class ModelDatagen {
 		return plainVariant(AGoodSnowman.id("block/partial_snow_layer_" + part));
 	}
 
-	private static MultiVariant snowballPartVariant(BaseSnowball.SnowballSize size, boolean onMedium, boolean onLarge) {
+	private static MultiVariant snowballPartVariant(SnowballSize size, boolean onMedium, boolean onLarge) {
 		StringBuilder suffixBuilder = new StringBuilder();
 		if (onMedium || onLarge) {
 			suffixBuilder.append("_on_");

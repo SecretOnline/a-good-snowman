@@ -1,15 +1,35 @@
 package co.secretonline.agoodsnowman.block;
 
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
+import co.secretonline.agoodsnowman.helper.SnowballHelper;
+import co.secretonline.agoodsnowman.helper.SnowballSize;
+import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
+import co.secretonline.agoodsnowman.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -20,6 +40,8 @@ import java.util.Arrays;
 import java.util.function.Function;
 
 public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
+	private static double DEGREES_PER_HIT = 15;
+
 	public static final EnumProperty<DoubleBlockHalf> HALF = BaseSnowball.HALF;
 	public static final BooleanProperty SNOWY = BaseSnowball.SNOWY;
 
@@ -41,7 +63,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		boolean ignoreSnow = Arrays.asList(ignoredProperties).contains(SNOWY);
 
 		return this.getShapeForEachState(state -> {
-			VoxelShape shape = BaseSnowball.getSnowballVoxelShape(
+			VoxelShape shape = SnowballHelper.getSnowballVoxelShape(
 				true, true, true,
 				state.getValue(HALF) == DoubleBlockHalf.LOWER);
 
@@ -79,6 +101,104 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 	@Override
 	protected @NonNull VoxelShape getVisualShape(final @NonNull BlockState state, final @NonNull BlockGetter level, final @NonNull BlockPos pos, final @NonNull CollisionContext context) {
 		return shapes.apply(state);
+	}
+
+	@Override
+	protected @NonNull InteractionResult useItemOn(@NonNull ItemStack itemStack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hitResult) {
+		if (!(level.getBlockEntity(pos) instanceof SnowmanBlockEntity snowmanBlockEntity)) {
+			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+		}
+
+		SnowmanInteractionHit hit = SnowballHelper.raycastInteractionHit(state, level, pos, player, hitResult);
+		if (hit == null) {
+			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+		}
+
+		if (itemStack.is(ModItems.SNOWBALL_MITTEN_ITEM.get())) {
+			// Rotate the selected snowball
+			double currentRotation = snowmanBlockEntity.getRotation(hit.ball());
+
+			Vec3 hitOffset = hit.localPos().yRot((float) Math.toRadians(hit.rotation()));
+			Vec3 toCentre = Vec3.atBottomCenterOf(pos).subtract(player.getEyePosition());
+			double cross = toCentre.x * hitOffset.z - toCentre.z * hitOffset.x;
+
+			if (cross >= 0) {
+				snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation + DEGREES_PER_HIT));
+			} else {
+				snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation - DEGREES_PER_HIT));
+			}
+
+			return InteractionResult.SUCCESS;
+		}
+
+		return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+	}
+
+	@Override
+	protected boolean canSurvive(final @NonNull BlockState state, final LevelReader level, final BlockPos pos) {
+		BlockState belowState = level.getBlockState(pos.below());
+		if (state.getValue(HALF).equals(DoubleBlockHalf.UPPER)) {
+			return belowState.is(ModBlocks.SNOWMAN_BLOCK.get());
+		}
+
+		if (belowState.is(BlockTags.CANNOT_SUPPORT_SNOW_LAYER)) {
+			return false;
+		} else {
+			return belowState.is(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER)
+				? true
+				: Block.isFaceFull(belowState.getCollisionShape(level, pos.below()), Direction.UP);
+		}
+	}
+
+	@Override
+	protected @NonNull BlockState updateShape(
+		final BlockState state,
+		final @NonNull LevelReader level,
+		final @NonNull ScheduledTickAccess ticks,
+		final @NonNull BlockPos pos,
+		final @NonNull Direction directionToNeighbour,
+		final @NonNull BlockPos neighbourPos,
+		final @NonNull BlockState neighbourState,
+		final @NonNull RandomSource random
+	) {
+		if (!state.canSurvive(level, pos)) {
+			return Blocks.AIR.defaultBlockState();
+		}
+
+		// Check to see if the above block was destroyed.
+		if (directionToNeighbour == Direction.UP) {
+			if (BaseSnowball.hasMultipleSnowballs(state) && level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWMAN_BLOCK.get()) {
+				return Blocks.AIR.defaultBlockState();
+			}
+
+			return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+		}
+		// If this is the upper block, copy its state.
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER && level.getBlockState(pos.below()).getBlock() == ModBlocks.SNOWMAN_BLOCK.get()) {
+			return level.getBlockState(pos.below())
+				.setValue(HALF, DoubleBlockHalf.UPPER);
+		}
+
+		return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(final BlockPlaceContext context) {
+		BlockPos pos = context.getClickedPos();
+		Level level = context.getLevel();
+		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
+			return this.defaultBlockState()
+				.setValue(HALF, DoubleBlockHalf.LOWER);
+		} else {
+			return null;
+		}
+	}
+
+	@Override
+	public void setPlacedBy(final @NonNull Level level, final @NonNull BlockPos pos, final @NonNull BlockState state, final LivingEntity by, final @NonNull ItemStack itemStack) {
+		if (BaseSnowball.hasMultipleSnowballs(state)) {
+			level.setBlockAndUpdate(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER));
+		}
 	}
 
 	@Override

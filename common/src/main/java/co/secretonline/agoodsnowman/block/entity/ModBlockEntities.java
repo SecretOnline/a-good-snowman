@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import java.util.function.Supplier;
 
 public class ModBlockEntities {
-	public static final Supplier<BlockEntityType<SnowmanBlockEntity>> TINY_FLOWER_POT_BLOCK_ENTITY = ServerServiceLoader.REGISTRY.register(
+	public static final Supplier<BlockEntityType<SnowmanBlockEntity>> SNOWMAN_BLOCK_ENTITY = ServerServiceLoader.REGISTRY.register(
 		BuiltInRegistries.BLOCK_ENTITY_TYPE,
 		AGoodSnowman.id("snowman"),
 		() -> ServerServiceLoader.PLATFORM_REGISTRATION

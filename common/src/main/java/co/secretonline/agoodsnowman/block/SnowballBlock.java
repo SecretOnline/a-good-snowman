@@ -1,5 +1,6 @@
 package co.secretonline.agoodsnowman.block;
 
+import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,6 +112,10 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
 		}
 
+		return doSnowballPushInteraction(state, level, pos, player);
+	}
+
+	private @NonNull InteractionResult doSnowballPushInteraction(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player) {
 		BlockPos lowerBlockPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
 		Direction pushDirection = player.getDirection();
 		Vec3 push = Vec3.atLowerCornerOf(pushDirection.getUnitVec3i());
