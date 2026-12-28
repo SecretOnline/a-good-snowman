@@ -1,5 +1,6 @@
 package co.secretonline.agoodsnowman.helper;
 
+import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +24,10 @@ import java.util.List;
 import java.util.Optional;
 
 public class SnowballHelper {
+	public static BlockPos getLowerPos(BlockState blockState, BlockPos pos) {
+		return blockState.getValue(BaseSnowball.HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+	}
+
 	public static VoxelShape getSnowballVoxelShape(boolean hasSmall, boolean hasMedium, boolean hasLarge, boolean isLower) {
 		VoxelShape shape = Shapes.empty();
 
@@ -44,7 +50,9 @@ public class SnowballHelper {
 	}
 
 	public static @Nullable SnowmanInteractionHit raycastInteractionHit(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull BlockHitResult hitResult) {
-		if (!(level.getBlockEntity(pos) instanceof SnowmanBlockEntity snowmanBlockEntity)) {
+		BlockPos lowerPos = getLowerPos(state, pos);
+
+		if (!(level.getBlockEntity(lowerPos) instanceof SnowmanBlockEntity snowmanBlockEntity)) {
 			return null;
 		}
 
@@ -58,7 +66,7 @@ public class SnowballHelper {
 
 		for (SnowballSize snowballSize : SnowballSize.VALUES_REVERSE) {
 			double size = snowballSize.getSize() / 16.0;
-			Vec3 bottomCentre = Vec3.atBottomCenterOf(pos).add(0, (bottomHeight + size) / 2, 0);
+			Vec3 bottomCentre = Vec3.atBottomCenterOf(lowerPos).add(0, bottomHeight + (size / 2), 0);
 			bottomHeight += size;
 
 			double rotation = snowmanBlockEntity.getRotation(snowballSize);
@@ -80,9 +88,9 @@ public class SnowballHelper {
 			currentDistance = distance;
 
 			Direction face;
-			if (intersectionAbs.y >= intersection.x && intersection.y >= intersectionAbs.z) {
+			if (intersectionAbs.y >= intersectionAbs.x && intersectionAbs.y >= intersectionAbs.z) {
 				face = intersection.y > 0 ? Direction.UP : Direction.DOWN;
-			} else if (intersectionAbs.x >= intersection.z) {
+			} else if (intersectionAbs.x >= intersectionAbs.z) {
 				face = intersection.x > 0 ? Direction.EAST : Direction.WEST;
 			} else {
 				face = intersection.z > 0 ? Direction.SOUTH : Direction.NORTH;

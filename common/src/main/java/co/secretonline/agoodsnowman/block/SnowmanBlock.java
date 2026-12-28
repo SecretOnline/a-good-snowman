@@ -105,11 +105,14 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 
 	@Override
 	protected @NonNull InteractionResult useItemOn(@NonNull ItemStack itemStack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hitResult) {
-		if (!(level.getBlockEntity(pos) instanceof SnowmanBlockEntity snowmanBlockEntity)) {
+		BlockPos lowerPos = SnowballHelper.getLowerPos(state, pos);
+		BlockState lowerState = level.getBlockState(lowerPos);
+
+		if (!(level.getBlockEntity(lowerPos) instanceof SnowmanBlockEntity snowmanBlockEntity)) {
 			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
 		}
 
-		SnowmanInteractionHit hit = SnowballHelper.raycastInteractionHit(state, level, pos, player, hitResult);
+		SnowmanInteractionHit hit = SnowballHelper.raycastInteractionHit(lowerState, level, lowerPos, player, hitResult);
 		if (hit == null) {
 			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
 		}
@@ -119,7 +122,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			double currentRotation = snowmanBlockEntity.getRotation(hit.ball());
 
 			Vec3 hitOffset = hit.localPos().yRot((float) Math.toRadians(hit.rotation()));
-			Vec3 toCentre = Vec3.atBottomCenterOf(pos).subtract(player.getEyePosition());
+			Vec3 toCentre = Vec3.atBottomCenterOf(lowerPos).subtract(player.getEyePosition());
 			double cross = toCentre.x * hitOffset.z - toCentre.z * hitOffset.x;
 
 			if (cross >= 0) {
