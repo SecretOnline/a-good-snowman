@@ -10,22 +10,35 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.skull.SkullModelBase;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +46,8 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.Objects;
+import java.util.function.Function;
 
 public class SnowmanBlockEntityRenderer
 	implements BlockEntityRenderer<SnowmanBlockEntity, SnowmanBlockEntityRenderState> {
@@ -58,15 +73,22 @@ public class SnowmanBlockEntityRenderer
 	}
 
 	private final BlockModelResolver blockModelResolver;
+	private final ItemModelResolver itemModelResolver;
+	private final PlayerSkinRenderCache playerSkinRenderCache;
 	private final HumanoidModel<HumanoidRenderState> humanoidModel;
 	private final EquipmentLayerRenderer equipmentLayerRenderer;
+	private final Function<SkullBlock.Type, @Nullable SkullModelBase> getSkullModel;
 
 	public SnowmanBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
 		this.blockModelResolver = context.blockModelResolver();
+		this.itemModelResolver = context.itemModelResolver();
+		this.playerSkinRenderCache = context.playerSkinRenderCache();
 		this.humanoidModel = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_ARMOR.head()));
 		this.equipmentLayerRenderer = new EquipmentLayerRenderer(
 			((EntityRenderDispatcherAccessor) context.entityRenderer()).agoodsnowman$getEquipmentAssets(),
 			Minecraft.getInstance().getPalettedTextureManager());
+		EntityModelSet modelSet = context.entityModelSet();
+		this.getSkullModel = Util.memoize(type -> Objects.requireNonNull(SkullBlockRenderer.createModel(modelSet, type)));
 	}
 
 	@Override
@@ -87,6 +109,22 @@ public class SnowmanBlockEntityRenderer
 			blockModelResolver.update(state.models.get(size), SINGLE_BALL_BLOCK_STATES.get(size), BLOCK_DISPLAY_CONTEXT);
 			state.rotations.put(size, blockEntity.getRotation(size));
 			state.items.put(size, blockEntity.getItem(size));
+		}
+
+		// Special handling for head items. Why are there multiple ways of handling head rendering?
+		state.skullType = null;
+		state.skullRenderType = null;
+		state.itemStackRenderState.clear();
+
+		ItemStack headItemStack = state.items.get(SnowballSize.SMALL);
+		if (headItemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock skull) {
+			state.skullType = skull.getType();
+			ResolvableProfile profile = headItemStack.get(DataComponents.PROFILE);
+			state.skullRenderType = state.skullType == SkullBlock.Types.PLAYER && profile != null
+				? playerSkinRenderCache.getOrDefault(profile).renderType()
+				: SkullBlockRenderer.getSkullRenderType(state.skullType, null);
+		} else if (!HumanoidArmorLayer.shouldRender(headItemStack, EquipmentSlot.HEAD)) {
+			itemModelResolver.updateForTopItem(state.itemStackRenderState, headItemStack, ItemDisplayContext.HEAD, blockEntity.getLevel(), null, 0);
 		}
 	}
 
@@ -114,23 +152,44 @@ public class SnowmanBlockEntityRenderer
 			blockEntityRenderState.models.get(snowballSize)
 					.submit(poseStack, submitNodeCollector, blockEntityRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 
-			ItemStack item = blockEntityRenderState.items.get(snowballSize);
-			if (item != ItemStack.EMPTY && item.has(DataComponents.EQUIPPABLE)) {
-				Equippable equippable = item.get(DataComponents.EQUIPPABLE);
-				if (equippable != null && equippable.slot() == snowballSize.getEquipmentSlot() && equippable.assetId().isPresent()) {
-					poseStack.pushPose();
-					poseStack.translate(0.5, 0, 0.5);
-					poseStack.scale(-1, -1, 1);
-					equipmentLayerRenderer.renderLayers(
-						EquipmentClientInfo.LayerType.HUMANOID,
-						equippable.assetId().get(),
-						humanoidModel, blockEntityRenderState.armorState, item,
-						poseStack, submitNodeCollector, blockEntityRenderState.lightCoords, 0);
-					poseStack.popPose();
-				}
+			if (snowballSize == SnowballSize.SMALL) {
+				submitHeadItem(blockEntityRenderState, poseStack, submitNodeCollector);
 			}
 
 			poseStack.popPose();
+		}
+
+		poseStack.popPose();
+	}
+
+	private void submitHeadItem(@NonNull SnowmanBlockEntityRenderState blockEntityRenderState, @NonNull PoseStack poseStack,
+															@NonNull SubmitNodeCollector submitNodeCollector) {
+		poseStack.pushPose();
+		poseStack.translate(0.5, 0, 0.5);
+		poseStack.scale(-1, -1, 1);
+
+		ItemStack item = blockEntityRenderState.items.get(SnowballSize.SMALL);
+		Equippable equippableComponent = item.get(DataComponents.EQUIPPABLE);
+
+		// LivingEntityRenderer renders skull items before equippable ones.
+		if (blockEntityRenderState.skullType != null && blockEntityRenderState.skullRenderType != null) {
+			SkullModelBase model = getSkullModel.apply(blockEntityRenderState.skullType);
+			if (model != null) {
+				poseStack.scale(CustomHeadLayer.SKULL_SCALE, CustomHeadLayer.SKULL_SCALE, CustomHeadLayer.SKULL_SCALE);
+				SkullBlockRenderer.submitSkull(0, poseStack, submitNodeCollector,
+					blockEntityRenderState.lightCoords, model, blockEntityRenderState.skullRenderType,
+					0, null);
+			}
+		} else if (!item.isEmpty() && equippableComponent != null && equippableComponent.slot() == EquipmentSlot.HEAD && equippableComponent.assetId().isPresent()) {
+			equipmentLayerRenderer.renderLayers(
+				EquipmentClientInfo.LayerType.HUMANOID,
+				equippableComponent.assetId().get(),
+				humanoidModel, blockEntityRenderState.humanoidRenderState, item,
+				poseStack, submitNodeCollector, blockEntityRenderState.lightCoords, 0);
+		} else if (!blockEntityRenderState.itemStackRenderState.isEmpty()) {
+			// Fallback for items that aren't specifically equippable or skulls (carved pumpkin by default)
+			CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
+			blockEntityRenderState.itemStackRenderState.submit(poseStack, submitNodeCollector, blockEntityRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 		}
 
 		poseStack.popPose();

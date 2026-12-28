@@ -8,8 +8,9 @@ import co.secretonline.agoodsnowman.item.ModItems;
 import co.secretonline.agoodsnowman.tag.ModItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -133,6 +135,10 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 				snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation - DEGREES_PER_HIT));
 			}
 
+			level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ROTATE_ITEM,
+				SoundSource.BLOCKS, 1.0F, 1.0F);
+			level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
+
 			return InteractionResult.SUCCESS;
 		}
 
@@ -144,14 +150,22 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			ItemStack splitStack = itemStack.consumeAndReturn(1, player);
 			snowmanBlockEntity.setItem(hit.ball(), splitStack);
 
+			level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM,
+				SoundSource.BLOCKS, 1.0F, 1.0F);
+			level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
+
 			return InteractionResult.SUCCESS;
 		}
 
 		if (itemStack.isEmpty()) {
 			ItemStack currentSnowballItemStack = snowmanBlockEntity.getItem(hit.ball());
 			if (!currentSnowballItemStack.isEmpty()) {
-				popResourceFromFace(level, pos, hit.worldFace(), currentSnowballItemStack);
+				player.addItem(currentSnowballItemStack);
 				snowmanBlockEntity.setItem(hit.ball(), ItemStack.EMPTY);
+
+				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
+					SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
 
 				return InteractionResult.PASS;
 			}
