@@ -1,5 +1,6 @@
 package co.secretonline.agoodsnowman.block;
 
+import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
 import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
@@ -10,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -142,6 +144,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 
 		boolean shouldFallAtDestination = false;
 		boolean survivesAtDestination = true;
+		boolean becomesSnowman = false;
 
 		// If this snowball is on top of another, then we also need to check the block in front and above to make sure it's free to move.
 		// If it's an existing snowball block whether it fits is checked below.
@@ -245,6 +248,18 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			newDestinationState = destinationState
 				.setValue(PROPERTY_BY_DIRECTION.get(pushDirection.getOpposite()), false)
 				.setValue(sizeToAdd.getProperty(), true);
+
+			// If we just made a full snowman, turn it into a SnowmanBlock.
+			if (BaseSnowball.getNumberOfSnowballs(newDestinationState) == SnowballSize.values().length) {
+				becomesSnowman = true;
+				newDestinationState = ModBlocks.SNOWMAN_BLOCK.get().defaultBlockState()
+					.setValue(NORTH, state.getValue(NORTH))
+					.setValue(EAST, state.getValue(EAST))
+					.setValue(SOUTH, state.getValue(SOUTH))
+					.setValue(WEST, state.getValue(WEST))
+					.setValue(HALF, DoubleBlockHalf.LOWER)
+					.setValue(SNOWY, state.getValue(SNOWY));
+			}
 		} else {
 			return InteractionResult.PASS;
 		}
@@ -253,13 +268,31 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			return InteractionResult.SUCCESS;
 		}
 
+		// Update current block
 		level.setBlockAndUpdate(lowerBlockPos, newLowerState);
 		if (BaseSnowball.getNumberOfSnowballs(newLowerState) == 1) {
 			level.setBlockAndUpdate(lowerBlockPos.above(), Blocks.AIR.defaultBlockState());
 		}
 
+		// Update destination block
 		if (shouldFallAtDestination) {
 			FallingBlockEntity.fall(level, destinationPos, newDestinationState);
+		} else if (becomesSnowman) {
+			level.setBlock(destinationPos, newDestinationState, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			level.setBlock(destinationUpperPos, newDestinationState.setValue(HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			level.updateNeighborsAt(destinationPos, ModBlocks.SNOWMAN_BLOCK.get());
+			level.updateNeighborsAt(destinationUpperPos, ModBlocks.SNOWMAN_BLOCK.get());
+
+			// Set the snowman to be facing the player.
+			if (level.getBlockEntity(destinationPos) instanceof SnowmanBlockEntity snowmanBlockEntity) {
+				Vec3 toPlayer = player.position().subtract(Vec3.atBottomCenterOf(destinationPos));
+				double angleToPlayer = Math.toDegrees(Math.atan2(toPlayer.x, toPlayer.z));
+				double snappedAngle = Mth.wrapDegrees(Math.round(angleToPlayer / 15.0) * 15.0);
+
+				snowmanBlockEntity.setRotation(SnowballSize.SMALL, snappedAngle);
+				snowmanBlockEntity.setRotation(SnowballSize.MEDIUM, snappedAngle);
+				snowmanBlockEntity.setRotation(SnowballSize.LARGE, snappedAngle);
+			}
 		} else {
 			level.setBlockAndUpdate(destinationPos, newDestinationState);
 			if (!survivesAtDestination) {
@@ -270,8 +303,9 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			}
 		}
 
-		Optional<Holder<SoundEvent>> soundOptional = survivesAtDestination ? SoundEvents.SNOW.placeSound() : SoundEvents.SNOW.breakSound();
-		soundOptional.ifPresent(sound -> level.playSound(null, destinationPos, sound,
+		// Play sounds and game events
+		Optional<Holder<SoundEvent>> soundHolder = survivesAtDestination ? SoundEvents.SNOW.placeSound() : SoundEvents.SNOW.breakSound();
+		soundHolder.ifPresent(sound -> level.playSound(null, destinationPos, sound,
 			SoundSource.BLOCKS, 1.0F, 1.0F));
 		if (survivesAtDestination) {
 			level.gameEvent(GameEvent.BLOCK_CHANGE, destinationPos, GameEvent.Context.of(player, newDestinationState));
