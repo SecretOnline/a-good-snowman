@@ -1,7 +1,10 @@
 package co.secretonline.agoodsnowman.helper;
 
 import co.secretonline.agoodsnowman.block.BaseSnowball;
+import co.secretonline.agoodsnowman.tag.ModItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.NonNull;
 
@@ -10,20 +13,22 @@ import java.util.Collections;
 import java.util.List;
 
 public enum SnowballSize implements StringRepresentable {
-	SMALL("small", 1, 8),
-	MEDIUM("medium", 2, 10),
-	LARGE("large", 3, 12);
+	SMALL("small", 1, 8, ModItemTags.SNOWMAN_WEARS_ON_HEAD),
+	MEDIUM("medium", 2, 10, ModItemTags.SNOWMAN_WEARS_ON_UPPER_BODY),
+	LARGE("large", 3, 12, ModItemTags.SNOWMAN_WEARS_ON_LOWER_BODY);
 
 	public static List<SnowballSize> VALUES_REVERSE = Collections.unmodifiableList(Arrays.asList(values()).reversed());
 
 	private final String name;
 	private final int snowballOrdinal;
 	private final int size;
+	private final TagKey<Item> itemTagKey;
 
-	SnowballSize(String name, int snowballOrdinal, int size) {
+	SnowballSize(String name, int snowballOrdinal, int size, TagKey<Item> itemTagKey) {
 		this.name = name;
 		this.snowballOrdinal = snowballOrdinal;
 		this.size = size;
+		this.itemTagKey = itemTagKey;
 	}
 
 	public int getSnowballOrdinal() {
@@ -32,6 +37,10 @@ public enum SnowballSize implements StringRepresentable {
 
 	public int getSize() {
 		return size;
+	}
+
+	public TagKey<Item> getItemTagKey() {
+		return itemTagKey;
 	}
 
 	public BooleanProperty getProperty() {

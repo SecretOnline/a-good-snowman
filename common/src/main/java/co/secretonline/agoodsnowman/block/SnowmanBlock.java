@@ -142,19 +142,21 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			return InteractionResult.SUCCESS;
 		}
 
-		if (hit.ball() == SnowballSize.SMALL && itemStack.is(ModItemTags.SNOWMAN_WEARS_ON_HEAD)) {
-			if (!snowmanBlockEntity.getItem(hit.ball()).isEmpty()) {
-				return InteractionResult.PASS;
+		for (SnowballSize snowballSize : SnowballSize.values()) {
+			if (hit.ball() == snowballSize && itemStack.is(snowballSize.getItemTagKey())) {
+				if (!snowmanBlockEntity.getItem(hit.ball()).isEmpty()) {
+					return InteractionResult.PASS;
+				}
+
+				ItemStack splitStack = itemStack.consumeAndReturn(1, player);
+				snowmanBlockEntity.setItem(hit.ball(), splitStack);
+
+				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM,
+					SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
+
+				return InteractionResult.SUCCESS;
 			}
-
-			ItemStack splitStack = itemStack.consumeAndReturn(1, player);
-			snowmanBlockEntity.setItem(hit.ball(), splitStack);
-
-			level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM,
-				SoundSource.BLOCKS, 1.0F, 1.0F);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
-
-			return InteractionResult.SUCCESS;
 		}
 
 		if (itemStack.isEmpty()) {

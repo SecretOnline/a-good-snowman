@@ -154,6 +154,8 @@ public class SnowmanBlockEntityRenderer
 
 			if (snowballSize == SnowballSize.SMALL) {
 				submitHeadItem(blockEntityRenderState, poseStack, submitNodeCollector);
+			} else {
+				// TODO: render other parts
 			}
 
 			poseStack.popPose();
