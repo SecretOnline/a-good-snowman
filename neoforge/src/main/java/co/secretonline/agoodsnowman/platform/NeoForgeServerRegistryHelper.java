@@ -1,10 +1,13 @@
 package co.secretonline.agoodsnowman.platform;
 
 import co.secretonline.agoodsnowman.AGoodSnowman;
+import co.secretonline.agoodsnowman.decoration.core.DecorationType;
+import co.secretonline.agoodsnowman.registries.ModRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -13,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import java.util.function.Supplier;
 
@@ -24,6 +28,8 @@ public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 	public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZER = DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, AGoodSnowman.MOD_ID);
 	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB = DeferredRegister.create(BuiltInRegistries.CREATIVE_MODE_TAB, AGoodSnowman.MOD_ID);
 
+	public static final DeferredRegister<DecorationType<?>> DYNAMIC_DECORATION_TYPE = DeferredRegister.create(ModRegistries.DECORATION_TYPE_REGISTRY_KEY, AGoodSnowman.MOD_ID);
+
 	public void registerToBus(IEventBus modBus) {
 		BLOCK.register(modBus);
 		BLOCK_ENTITY_TYPE.register(modBus);
@@ -31,6 +37,7 @@ public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 		DATA_COMPONENT_TYPE.register(modBus);
 		RECIPE_SERIALIZER.register(modBus);
 		CREATIVE_MODE_TAB.register(modBus);
+		DYNAMIC_DECORATION_TYPE.register(modBus);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -53,6 +60,9 @@ public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 		if (registryEquals(registry, BuiltInRegistries.CREATIVE_MODE_TAB)) {
 			return (DeferredRegister<T>) CREATIVE_MODE_TAB;
 		}
+		if (registry.key().equals(ModRegistries.DECORATION_TYPE_REGISTRY_KEY)) {
+			return (DeferredRegister<T>) DYNAMIC_DECORATION_TYPE;
+		}
 
 		throw new IllegalArgumentException("No registry linked in NeoForge to register type: " + registry.key());
 	}
@@ -65,6 +75,13 @@ public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 	public <T, U extends T> DeferredRegistryObject<U> register(Registry<T> objRegistry, Identifier id, Supplier<U> objSupplier) {
 		DeferredRegister<T> registry = deferredRegisterFor(objRegistry);
 		return new NeoForgeDeferredRegistryObject<>(registry.register(id.getPath(), objSupplier));
+	}
+
+	@Override
+	public <T> Registry<T> createRegistry(ResourceKey<Registry<T>> key) {
+		return new RegistryBuilder<>(key)
+			.sync(true)
+			.create();
 	}
 
 	public static class NeoForgeDeferredRegistryObject<T> implements DeferredRegistryObject<T> {
