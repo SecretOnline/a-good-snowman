@@ -5,9 +5,11 @@ import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.tag.ModItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -132,6 +134,27 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			}
 
 			return InteractionResult.SUCCESS;
+		}
+
+		if (hit.ball() == SnowballSize.SMALL && itemStack.is(ModItemTags.SNOWMAN_WEARS_ON_HEAD)) {
+			if (!snowmanBlockEntity.getItem(hit.ball()).isEmpty()) {
+				return InteractionResult.PASS;
+			}
+
+			ItemStack splitStack = itemStack.consumeAndReturn(1, player);
+			snowmanBlockEntity.setItem(hit.ball(), splitStack);
+
+			return InteractionResult.SUCCESS;
+		}
+
+		if (itemStack.isEmpty()) {
+			ItemStack currentSnowballItemStack = snowmanBlockEntity.getItem(hit.ball());
+			if (!currentSnowballItemStack.isEmpty()) {
+				popResourceFromFace(level, pos, hit.worldFace(), currentSnowballItemStack);
+				snowmanBlockEntity.setItem(hit.ball(), ItemStack.EMPTY);
+
+				return InteractionResult.PASS;
+			}
 		}
 
 		return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);

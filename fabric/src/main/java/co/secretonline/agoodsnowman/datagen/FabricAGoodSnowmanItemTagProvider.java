@@ -1,0 +1,21 @@
+package co.secretonline.agoodsnowman.datagen;
+
+import co.secretonline.agoodsnowman.tag.ModItemTags;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.ItemTags;
+import org.jspecify.annotations.NonNull;
+
+import java.util.concurrent.CompletableFuture;
+
+public class FabricAGoodSnowmanItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
+	public FabricAGoodSnowmanItemTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+		super(output, registriesFuture);
+	}
+
+	@Override
+	protected void addTags(HolderLookup.@NonNull Provider wrapperLookup) {
+		tag(ModItemTags.SNOWMAN_WEARS_ON_HEAD).forceAddTag(ItemTags.HEAD_ARMOR);
+	}
+}

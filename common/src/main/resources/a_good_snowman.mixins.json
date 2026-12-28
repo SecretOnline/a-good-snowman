@@ -3,6 +3,9 @@
   "package": "co.secretonline.agoodsnowman.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [],
+  "client": [
+    "EntityRenderDispatcherAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

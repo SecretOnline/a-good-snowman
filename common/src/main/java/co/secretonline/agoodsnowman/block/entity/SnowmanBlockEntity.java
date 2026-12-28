@@ -8,32 +8,48 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
 
 public class SnowmanBlockEntity extends BlockEntity {
-	final EnumMap<SnowballSize, Double> rotations = new EnumMap<>(SnowballSize.class);
+	private static final double DEFAULT_ROTATION = 0;
+	private static final ItemStack DEFAULT_ITEM_STACK = ItemStack.EMPTY;
+
+	final EnumMap<SnowballSize, Double> snowballRotations = new EnumMap<>(SnowballSize.class);
+	final EnumMap<SnowballSize, ItemStack> snowballItems = new EnumMap<>(SnowballSize.class);
 
 	public SnowmanBlockEntity(BlockPos worldPosition, BlockState blockState) {
 		super(ModBlockEntities.SNOWMAN_BLOCK_ENTITY.get(), worldPosition, blockState);
 
 		for (SnowballSize snowballSize : SnowballSize.values()) {
-			rotations.put(snowballSize, 0.0);
+			snowballRotations.put(snowballSize, DEFAULT_ROTATION);
+			snowballItems.put(snowballSize, DEFAULT_ITEM_STACK);
 		}
 	}
 
 	public double getRotation(SnowballSize size) {
-		return rotations.get(size);
+		return snowballRotations.get(size);
 	}
 
 	public void setRotation(SnowballSize size, double rotation) {
-		rotations.put(size, rotation);
+		snowballRotations.put(size, rotation);
+		this.markUpdated();
+	}
+
+	public @NonNull ItemStack getItem(SnowballSize size) {
+		return snowballItems.get(size);
+	}
+
+	public void setItem(SnowballSize size, @NonNull ItemStack item) {
+		snowballItems.put(size, item);
 		this.markUpdated();
 	}
 
@@ -41,18 +57,22 @@ public class SnowmanBlockEntity extends BlockEntity {
 	protected void saveAdditional(@NonNull ValueOutput writeView) {
 		super.saveAdditional(writeView);
 
-		writeView.storeNullable("small_rotation", Codec.DOUBLE, getRotation(SnowballSize.SMALL));
-		writeView.storeNullable("medium_rotation", Codec.DOUBLE, getRotation(SnowballSize.MEDIUM));
-		writeView.storeNullable("large_rotation", Codec.DOUBLE, getRotation(SnowballSize.LARGE));
+
+		for (SnowballSize snowballSize : SnowballSize.values()) {
+			writeView.storeNullable(snowballSize.getSerializedName() + "_rotation", Codec.DOUBLE, getRotation(snowballSize));
+			writeView.storeNullable(snowballSize.getSerializedName() + "_item", ItemStack.CODEC, getItem(snowballSize));
+		}
 	}
 
 	@Override
 	protected void loadAdditional(@NonNull ValueInput readView) {
 		super.loadAdditional(readView);
 
-		rotations.put(SnowballSize.SMALL, readView.read("small_rotation", Codec.DOUBLE).orElse(0.0));
-		rotations.put(SnowballSize.MEDIUM, readView.read("medium_rotation", Codec.DOUBLE).orElse(0.0));
-		rotations.put(SnowballSize.LARGE, readView.read("large_rotation", Codec.DOUBLE).orElse(0.0));
+
+		for (SnowballSize snowballSize : SnowballSize.values()) {
+			snowballRotations.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_rotation", Codec.DOUBLE).orElse(DEFAULT_ROTATION));
+			snowballItems.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_item", ItemStack.CODEC).orElse(DEFAULT_ITEM_STACK));
+		}
 	}
 
 	@Override
@@ -67,9 +87,11 @@ public class SnowmanBlockEntity extends BlockEntity {
 
 	@Override
 	public void removeComponentsFromTag(ValueOutput valueOutput) {
-		valueOutput.discard("small_rotation");
-		valueOutput.discard("medium_rotation");
-		valueOutput.discard("large_rotation");
+
+		for (SnowballSize snowballSize : SnowballSize.values()) {
+			valueOutput.discard(snowballSize.getSerializedName() + "_rotation");
+			valueOutput.discard(snowballSize.getSerializedName() + "_item");
+		}
 	}
 
 	private void markUpdated() {

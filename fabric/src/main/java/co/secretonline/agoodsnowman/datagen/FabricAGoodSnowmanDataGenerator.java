@@ -9,5 +9,6 @@ public class FabricAGoodSnowmanDataGenerator implements DataGeneratorEntrypoint 
 		FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 
 		pack.addProvider(FabricAGoodSnowmanModelProvider::new);
+		pack.addProvider(FabricAGoodSnowmanItemTagProvider::new);
 	}
 }

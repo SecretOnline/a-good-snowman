@@ -98,7 +98,7 @@ public class SnowballHelper {
 
 			double localAngle = Math.toDegrees(Math.atan2(intersection.x, intersection.z));
 
-			currentHit = new SnowmanInteractionHit(snowballSize, rotation, face, intersection, localAngle, Mth.wrapDegrees(localAngle + rotation));
+			currentHit = new SnowmanInteractionHit(snowballSize, rotation, face, hitResult.getDirection(), intersection, localAngle, Mth.wrapDegrees(localAngle + rotation));
 		}
 
 		return currentHit;
