@@ -32,7 +32,11 @@ const SNOWBALL_PARTS = [
   "snowball_small_on_medium",
   "snowball_small_on_medium_large",
 ];
-const DECORATION_PARTS = ["template_bit", "template_carrot"];
+const DECORATION_PART_COLLECTIONS: Record<string, string[]> = {
+  template_bit: ["template_bit"],
+  template_carrot: ["template_carrot"],
+  stick: ["stick_branch", "stick_leaves"],
+};
 
 const BLOCK_INPUT_FILE = resolve(
   import.meta.dirname,
@@ -87,21 +91,23 @@ async function writeBlockModelParts(parts: string[]) {
   }
 }
 
-async function writeDecorationModelParts(parts: string[]) {
-  for (const part of parts) {
-    const element = decorationBlockModel.elements.find(
-      (element) => element.name === part,
+async function writeDecorationModelParts(
+  collections: Record<string, string[]>,
+) {
+  for (const [id, parts] of Object.entries(collections)) {
+    const elements = decorationBlockModel.elements.filter((element) =>
+      parts.includes(element.name),
     );
-    if (!element) {
+    if (elements.length === 0) {
       throw new Error(
-        `No element named ${part} in ${DECORATION_TEMPLATE_INPUT_FILE}`,
+        `No elements in collection ${id} in ${DECORATION_TEMPLATE_INPUT_FILE}`,
       );
     }
 
-    const filename = `${part}.json`;
+    const filename = `${id}.json`;
     const newModel: SimpleModel = {
       textures: { particle: "#texture" },
-      elements: [element],
+      elements,
     };
 
     console.log(`Writing decoration model ${filename}`);
@@ -150,4 +156,4 @@ await writeItemModelCombined(
     parent: "block/block",
   },
 );
-await writeDecorationModelParts(DECORATION_PARTS);
+await writeDecorationModelParts(DECORATION_PART_COLLECTIONS);

@@ -32,6 +32,11 @@ public class ModDecorations {
 		AGoodSnowman.id("golden_carrot"),
 		()-> new SimpleSnowmanDecorationType(predicateOf(Items.GOLDEN_CARROT),  AGoodSnowman.id("snowman_decoration/golden_carrot")));
 
+	public static final Supplier<SimpleSnowmanDecorationType> STICK_DECORATION = ServerServiceLoader.REGISTRY.register(
+		ModRegistries.SNOWMAN_DECORATION_TYPE,
+		AGoodSnowman.id("stick"),
+		()-> new SimpleSnowmanDecorationType(predicateOf(Items.STICK),  AGoodSnowman.id("snowman_decoration/stick")));
+
 	public static ItemPredicate predicateOf(Item item) {
 		return new ItemPredicate.Builder().of(BuiltInRegistries.ITEM, item).build();
 	}

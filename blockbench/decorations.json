@@ -2,7 +2,7 @@
 	"format_version": "26.3",
 	"textures": {
 		"particle": "block/snow",
-		"texture": "a_good_snowman:snowman_decoration/golden_carrot"
+		"texture": "a_good_snowman:snowman_decoration/stick"
 	},
 	"elements": [
 		{
@@ -32,6 +32,41 @@
 				"up": {"uv": [2, 1, 1, 0], "texture": "#texture"},
 				"down": {"uv": [3, 0, 2, 1], "texture": "#texture"}
 			}
+		},
+		{
+			"name": "stick_branch",
+			"from": [7.5, -0.5, 7.5],
+			"to": [8.5, 11.5, 8.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7.5, -0.5, 7.5]},
+			"faces": {
+				"north": {"uv": [1, 1, 2, 13], "texture": "#texture"},
+				"east": {"uv": [0, 1, 1, 13], "texture": "#texture"},
+				"south": {"uv": [3, 1, 4, 13], "texture": "#texture"},
+				"west": {"uv": [2, 1, 3, 13], "texture": "#texture"},
+				"up": {"uv": [2, 1, 1, 0], "texture": "#texture"},
+				"down": {"uv": [3, 0, 2, 1], "texture": "#texture"}
+			}
+		},
+		{
+			"name": "stick_leaves",
+			"from": [8, -0.5, 5.5],
+			"to": [8, 11.5, 10.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, -0.5, 5.5]},
+			"faces": {
+				"east": {"uv": [16, 0, 11, 12], "texture": "#texture"},
+				"west": {"uv": [11, 0, 16, 12], "texture": "#texture"}
+			}
+		}
+	],
+	"groups": [
+		0,
+		1,
+		{
+			"name": "stick",
+			"origin": [7.5, -0.5, 7.5],
+			"scope": 0,
+			"color": 0,
+			"children": [2, 3]
 		}
 	]
 }
