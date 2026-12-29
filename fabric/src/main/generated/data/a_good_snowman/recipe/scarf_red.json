@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "scarf",
+  "key": {
+    "c": "minecraft:red_carpet"
+  },
+  "pattern": [
+    "c",
+    "c",
+    "c"
+  ],
+  "result": {
+    "components": {
+      "minecraft:dyed_color": -5231066
+    },
+    "id": "a_good_snowman:scarf"
+  }
+}

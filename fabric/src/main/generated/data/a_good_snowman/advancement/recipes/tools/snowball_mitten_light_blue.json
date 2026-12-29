@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_light_blue_carpet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:light_blue_carpet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "a_good_snowman:snowball_mitten_light_blue"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_light_blue_carpet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "a_good_snowman:snowball_mitten_light_blue"
+    ]
+  }
+}

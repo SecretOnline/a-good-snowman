@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "mitten",
+  "key": {
+    "c": "minecraft:cyan_carpet"
+  },
+  "pattern": [
+    "c c",
+    " c "
+  ],
+  "result": {
+    "components": {
+      "minecraft:dyed_color": -15295332
+    },
+    "id": "a_good_snowman:snowball_mitten"
+  }
+}

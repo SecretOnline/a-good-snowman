@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "scarf_dyed",
+  "result": {
+    "id": "a_good_snowman:scarf"
+  },
+  "target": "a_good_snowman:scarf"
+}

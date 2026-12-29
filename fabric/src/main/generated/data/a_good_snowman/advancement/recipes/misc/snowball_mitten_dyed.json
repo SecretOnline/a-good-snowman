@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_snowball_mitten": {
+      "conditions": {
+        "items": [
+          {
+            "items": "a_good_snowman:snowball_mitten"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "a_good_snowman:snowball_mitten_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_snowball_mitten"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "a_good_snowman:snowball_mitten_dyed"
+    ]
+  }
+}
