@@ -1,0 +1,37 @@
+{
+  "textures": {
+    "particle": "#texture",
+    "texture": "a_good_snowman:snowman_wearable/scarf",
+    "overlay": "a_good_snowman:snowman_wearable/scarf_overlay"
+  },
+  "elements": [
+    {
+      "name": "snowball_medium_clothing",
+      "from": [2.995, 0, 2.995],
+      "to": [13.005, 10.005, 13.005],
+      "rotation": { "angle": 0, "axis": "y", "origin": [2.995, 0, 2.995] },
+      "faces": {
+        "north": { "uv": [3, 2.75, 5.5, 5.25], "texture": "#texture", "tintindex": 0 },
+        "east": { "uv": [0.5, 2.75, 3, 5.25], "texture": "#texture", "tintindex": 0 },
+        "south": { "uv": [8, 2.75, 10.5, 5.25], "texture": "#texture", "tintindex": 0 },
+        "west": { "uv": [5.5, 2.75, 8, 5.25], "texture": "#texture", "tintindex": 0 },
+        "up": { "uv": [5.5, 2.75, 3, 0.25], "texture": "#texture", "tintindex": 0 },
+        "down": { "uv": [8, 0.25, 5.5, 2.75], "texture": "#texture", "tintindex": 0 }
+      }
+    },
+    {
+      "name": "snowball_medium_clothing_overlay",
+      "from": [2.995, 0, 2.995],
+      "to": [13.005, 10.005, 13.005],
+      "rotation": { "angle": 0, "axis": "y", "origin": [2.995, 0, 2.995] },
+      "faces": {
+        "north": { "uv": [3, 2.75, 5.5, 5.25], "texture": "#overlay" },
+        "east": { "uv": [0.5, 2.75, 3, 5.25], "texture": "#overlay" },
+        "south": { "uv": [8, 2.75, 10.5, 5.25], "texture": "#overlay" },
+        "west": { "uv": [5.5, 2.75, 8, 5.25], "texture": "#overlay" },
+        "up": { "uv": [5.5, 2.75, 3, 0.25], "texture": "#overlay" },
+        "down": { "uv": [8, 0.25, 5.5, 2.75], "texture": "#overlay" }
+      }
+    }
+  ]
+}

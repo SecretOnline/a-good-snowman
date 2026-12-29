@@ -1,0 +1,9 @@
+{
+  "modelId": "a_good_snowman:snowman_wearable/scarf",
+  "tints": [
+    {
+      "type": "minecraft:dye",
+      "default": -5231066
+    }
+  ]
+}

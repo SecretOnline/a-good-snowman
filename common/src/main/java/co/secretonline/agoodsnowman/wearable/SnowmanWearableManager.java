@@ -33,8 +33,6 @@ public class SnowmanWearableManager extends SimpleJsonResourceReloadListener<Sno
 	}
 
 	public @Nullable SnowmanWearable getWearableForItem(Item item) {
-		Identifier itemIdentifier = BuiltInRegistries.ITEM.getKey(item);
-		Identifier wearableIdentifier = itemIdentifier.withPrefix("snowman_wearable/");
-		return wearableMap.get(wearableIdentifier);
+		return wearableMap.get(BuiltInRegistries.ITEM.getKey(item));
 	}
 }

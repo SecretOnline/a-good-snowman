@@ -4,6 +4,11 @@
       "type": "minecraft:directory",
       "source": "snowman_decoration",
       "prefix": "snowman_decoration/"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "snowman_wearable",
+      "prefix": "snowman_wearable/"
     }
   ]
 }

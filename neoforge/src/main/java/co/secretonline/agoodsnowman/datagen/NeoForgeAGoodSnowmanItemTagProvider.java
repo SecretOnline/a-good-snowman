@@ -1,5 +1,6 @@
 package co.secretonline.agoodsnowman.datagen;
 
+import co.secretonline.agoodsnowman.item.ModItems;
 import co.secretonline.agoodsnowman.tag.ModItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,5 +22,7 @@ public class NeoForgeAGoodSnowmanItemTagProvider extends ItemTagsProvider {
 		tag(ModItemTags.SNOWMAN_WEARS_ON_HEAD).addTag(ItemTags.HEAD_ARMOR);
 		tag(ModItemTags.SNOWMAN_WEARS_ON_HEAD).addTag(ItemTags.SKULLS);
 		tag(ModItemTags.SNOWMAN_WEARS_ON_HEAD).add(BuiltInRegistries.ITEM.getResourceKey(Items.CARVED_PUMPKIN).get());
+
+		tag(ModItemTags.SNOWMAN_WEARS_ON_UPPER_BODY).add(ModItems.SCARF_KEY);
 	}
 }

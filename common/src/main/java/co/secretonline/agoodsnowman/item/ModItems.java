@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.component.DyedItemColor;
 
 import java.util.function.Supplier;
@@ -23,6 +22,18 @@ public class ModItems {
 		() -> new SnowballMittenItem(
 			new Item.Properties()
 				.setId(SNOWBALL_MITTEN_KEY)
+				.stacksTo(1)
+				.component(DataComponents.DYED_COLOR,
+					new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.red()))));
+
+	public static final Identifier SCARF_ID = AGoodSnowman.id("scarf");
+	public static final ResourceKey<Item> SCARF_KEY = ResourceKey.create(Registries.ITEM, SCARF_ID);
+	public static final Supplier<Item> SCARF_ITEM = ServerServiceLoader.REGISTRY.register(
+		BuiltInRegistries.ITEM,
+		SCARF_ID,
+		() -> new SnowballMittenItem(
+			new Item.Properties()
+				.setId(SCARF_KEY)
 				.stacksTo(1)
 				.component(DataComponents.DYED_COLOR,
 					new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.red()))));

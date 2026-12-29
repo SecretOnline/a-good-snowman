@@ -275,7 +275,6 @@ public class SnowmanBlockEntityRenderer
 		model.collectParts(AGoodSnowmanClientState.RANDOM, parts);
 
 		poseStack.pushPose();
-		poseStack.translate(0, (double)snowballSize.getSize() / (2 * 16), 0);
 
 		submitNodeCollector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), parts,
 			blockEntityRenderState.wearableTints.get(snowballSize), blockEntityRenderState.lightCoords, 0, 0);

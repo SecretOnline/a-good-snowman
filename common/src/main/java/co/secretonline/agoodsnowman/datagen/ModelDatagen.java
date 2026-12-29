@@ -203,6 +203,7 @@ public class ModelDatagen {
 
 	public static void generateItemModels(ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {
 		tintedItem(ModItems.SNOWBALL_MITTEN_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput, modelOutput);
+		tintedItemOverlay(ModItems.SCARF_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput, modelOutput);
 
 		simpleBlock(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get(), itemModelOutput);
 		simpleBlock(ModBlocks.SNOWBALL_BLOCK.get(), itemModelOutput);
@@ -212,6 +213,15 @@ public class ModelDatagen {
 		Material tintedLayer = TextureMapping.getItemTexture(item);
 		Identifier model = ModelLocationUtils.getModelLocation(item);
 		ModelTemplates.FLAT_ITEM.create(model, TextureMapping.layer0(tintedLayer), modelOutput);
+
+		itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, new Dye(defaultColor)));
+	}
+
+	private static void tintedItemOverlay(Item item, int defaultColor, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {
+		Material tintedLayer = TextureMapping.getItemTexture(item);
+		Material overlayLayer = TextureMapping.getItemTexture(item, "_overlay");
+		Identifier model = ModelLocationUtils.getModelLocation(item);
+		ModelTemplates.TWO_LAYERED_ITEM.create(model, TextureMapping.layered(tintedLayer, overlayLayer), modelOutput);
 
 		itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, new Dye(defaultColor)));
 	}
