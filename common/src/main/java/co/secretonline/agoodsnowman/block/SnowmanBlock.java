@@ -1,10 +1,14 @@
 package co.secretonline.agoodsnowman.block;
 
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
+import co.secretonline.agoodsnowman.decoration.core.Decoration;
+import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
+import co.secretonline.agoodsnowman.decoration.core.DecorationType;
 import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.registries.ModRegistries;
 import co.secretonline.agoodsnowman.tag.ModItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,6 +45,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.Function;
 
 public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
@@ -159,11 +164,43 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			}
 		}
 
+		for (DecorationType<? extends Decoration> decorationType : ModRegistries.DECORATION_TYPE) {
+			Optional<? extends Decoration> result = decorationType.fromItem(itemStack);
+			if (result.isPresent()) {
+				Decoration decoration = result.get();
+				itemStack.consume(decoration.getDrop().count(), player);
+
+				RandomSource random = level.getRandom();
+				Vec3 randomRotation = new Vec3((random.nextDouble() * 30) - 15, (random.nextDouble() * 30) - 15, (random.nextDouble() * 30) - 15);
+				DecorationPlacement placement = new DecorationPlacement(hit.ball(), hit.localPos(), randomRotation, decoration);
+
+				snowmanBlockEntity.addDecoration(placement);
+
+				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM,
+					SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
+
+				return InteractionResult.SUCCESS;
+			}
+		}
+
 		if (itemStack.isEmpty()) {
 			ItemStack currentSnowballItemStack = snowmanBlockEntity.getItem(hit.ball());
 			if (!currentSnowballItemStack.isEmpty()) {
 				player.addItem(currentSnowballItemStack);
 				snowmanBlockEntity.setItem(hit.ball(), ItemStack.EMPTY);
+
+				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
+					SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
+
+				return InteractionResult.PASS;
+			}
+
+			DecorationPlacement placement = snowmanBlockEntity.getDecorationForHit(hit);
+			if (placement != null) {
+				player.addItem(placement.decoration().getDrop());
+				snowmanBlockEntity.removeDecoration(placement);
 
 				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
 					SoundSource.BLOCKS, 1.0F, 1.0F);

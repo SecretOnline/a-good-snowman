@@ -1,6 +1,8 @@
 package co.secretonline.agoodsnowman.block.entity;
 
+import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
+import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -15,8 +17,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 
 public class SnowmanBlockEntity extends BlockEntity {
 	private static final double DEFAULT_ROTATION = 0;
@@ -24,6 +29,8 @@ public class SnowmanBlockEntity extends BlockEntity {
 
 	final EnumMap<SnowballSize, Double> snowballRotations = new EnumMap<>(SnowballSize.class);
 	final EnumMap<SnowballSize, ItemStack> snowballItems = new EnumMap<>(SnowballSize.class);
+
+	final List<DecorationPlacement> decorations = new ArrayList<>();
 
 	public SnowmanBlockEntity(BlockPos worldPosition, BlockState blockState) {
 		super(ModBlockEntities.SNOWMAN_BLOCK_ENTITY.get(), worldPosition, blockState);
@@ -52,26 +59,59 @@ public class SnowmanBlockEntity extends BlockEntity {
 		this.markUpdated();
 	}
 
+	public void addDecoration(DecorationPlacement decoration) {
+		decorations.add(decoration);
+		this.markUpdated();
+	}
+
+	public void removeDecoration(DecorationPlacement decoration) {
+		decorations.remove(decoration);
+		this.markUpdated();
+	}
+
+	public @Nullable DecorationPlacement getDecorationForHit(SnowmanInteractionHit hit) {
+		double currentDistance = Double.MAX_VALUE;
+		DecorationPlacement currentDecoration = null;
+
+		for (DecorationPlacement decoration : this.decorations) {
+			if (decoration.snowball() != hit.ball()) {
+				continue;
+			}
+
+			double distance = hit.localPos().distanceTo(decoration.position());
+			if (distance < currentDistance || currentDecoration == null) {
+				currentDecoration = decoration;
+				currentDistance = distance;
+			}
+		}
+
+		// Require the hit to be within some threshold.
+		return currentDistance <= 0.1 ? currentDecoration : null;
+	}
+
 	@Override
 	protected void saveAdditional(@NonNull ValueOutput writeView) {
 		super.saveAdditional(writeView);
-
 
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			writeView.storeNullable(snowballSize.getSerializedName() + "_rotation", Codec.DOUBLE, getRotation(snowballSize));
 			writeView.storeNullable(snowballSize.getSerializedName() + "_item", ItemStack.CODEC, getItem(snowballSize));
 		}
+
+		writeView.store("decorations", DecorationPlacement.CODEC.listOf(), decorations);
 	}
 
 	@Override
 	protected void loadAdditional(@NonNull ValueInput readView) {
 		super.loadAdditional(readView);
 
-
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			snowballRotations.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_rotation", Codec.DOUBLE).orElse(DEFAULT_ROTATION));
 			snowballItems.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_item", ItemStack.CODEC).orElse(DEFAULT_ITEM_STACK));
 		}
+
+		decorations.clear();
+		decorations.addAll(readView.read("decorations", DecorationPlacement.CODEC.listOf()).orElse(new ArrayList<>()));
 	}
 
 	@Override
@@ -91,6 +131,8 @@ public class SnowmanBlockEntity extends BlockEntity {
 			valueOutput.discard(snowballSize.getSerializedName() + "_rotation");
 			valueOutput.discard(snowballSize.getSerializedName() + "_item");
 		}
+
+		valueOutput.discard("decorations");
 	}
 
 	private void markUpdated() {

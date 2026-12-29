@@ -2,6 +2,7 @@ package co.secretonline.agoodsnowman.helper;
 
 import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.tag.ModItemTags;
+import com.mojang.serialization.Codec;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
@@ -17,7 +18,7 @@ public enum SnowballSize implements StringRepresentable {
 	MEDIUM("medium", 2, 10, ModItemTags.SNOWMAN_WEARS_ON_UPPER_BODY),
 	LARGE("large", 3, 12, ModItemTags.SNOWMAN_WEARS_ON_LOWER_BODY);
 
-	public static List<SnowballSize> VALUES_REVERSE = Collections.unmodifiableList(Arrays.asList(values()).reversed());
+	public static final List<SnowballSize> VALUES_REVERSE = Collections.unmodifiableList(Arrays.asList(values()).reversed());
 
 	private final String name;
 	private final int snowballOrdinal;
@@ -69,4 +70,6 @@ public enum SnowballSize implements StringRepresentable {
 	public @NonNull String getSerializedName() {
 		return name;
 	}
+
+	public static final Codec<SnowballSize> CODEC = StringRepresentable.fromEnum(SnowballSize::values);
 }
