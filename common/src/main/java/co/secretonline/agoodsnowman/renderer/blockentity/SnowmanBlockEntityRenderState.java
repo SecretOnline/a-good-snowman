@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Optional;
 
 public class SnowmanBlockEntityRenderState extends BlockEntityRenderState {
 	DoubleBlockHalf half;
@@ -27,6 +29,10 @@ public class SnowmanBlockEntityRenderState extends BlockEntityRenderState {
 	SkullBlock.@Nullable Type skullType;
 	@Nullable RenderType skullRenderType;
 
+	// Wearables
+	final EnumMap<SnowballSize, Optional<Identifier>> wearableModels = new EnumMap<>(SnowballSize.class);
+	final EnumMap<SnowballSize, int[]> wearableTints = new EnumMap<>(SnowballSize.class);
+
 	final HumanoidRenderState humanoidRenderState = new HumanoidRenderState();
 	final ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
 
@@ -36,6 +42,8 @@ public class SnowmanBlockEntityRenderState extends BlockEntityRenderState {
 			rotations.put(snowballSize, 0.0);
 			items.put(snowballSize, ItemStack.EMPTY);
 			decorations.put(snowballSize, List.of());
+			wearableModels.put(snowballSize, Optional.empty());
+			wearableTints.put(snowballSize, BlockModelRenderState.EMPTY_TINTS);
 		}
 	}
 

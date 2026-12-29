@@ -9,6 +9,7 @@ import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.mixin.EntityRenderDispatcherAccessor;
 import co.secretonline.agoodsnowman.platform.ClientServiceLoader;
+import co.secretonline.agoodsnowman.wearable.SnowmanWearable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -16,8 +17,10 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.skull.SkullModelBase;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -36,6 +39,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
@@ -51,10 +55,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 
 public class SnowmanBlockEntityRenderer
@@ -118,6 +119,22 @@ public class SnowmanBlockEntityRenderer
 			state.rotations.put(size, blockEntity.getRotation(size));
 			state.items.put(size, blockEntity.getItem(size));
 			state.decorations.put(size, blockEntity.getDecorationsForSnowball(size));
+
+			ItemStack stack = blockEntity.getItem(size);
+			SnowmanWearable snowmanWearable = stack.isEmpty()
+				? null
+				: AGoodSnowmanClientState.SNOWMAN_WEARABLE_MANAGER.getWearableForItem(stack.getItem());
+
+			if (snowmanWearable != null) {
+				state.wearableModels.put(size, Optional.ofNullable(snowmanWearable.modelId()));
+
+				int[] tints = snowmanWearable.tints().stream()
+					.map(itemTintSource -> itemTintSource.calculate(stack, (ClientLevel) blockEntity.getLevel(), null))
+					.mapToInt(Integer::intValue)
+					.toArray();
+				state.wearableTints.put(size, tints);
+			}
+
 		}
 
 		// Special handling for head items. Why are there multiple ways of handling head rendering?
@@ -165,7 +182,7 @@ public class SnowmanBlockEntityRenderer
 			if (snowballSize == SnowballSize.SMALL) {
 				submitHeadItem(blockEntityRenderState, poseStack, submitNodeCollector);
 			} else {
-				// TODO: render other parts
+				submitWearable(snowballSize, blockEntityRenderState, poseStack, submitNodeCollector);
 			}
 
 			// Render decorations.
@@ -223,7 +240,6 @@ public class SnowmanBlockEntityRenderer
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		model.collectParts(AGoodSnowmanClientState.RANDOM, parts);
 
-
 		poseStack.pushPose();
 		poseStack.translate(0.5, (double)decorationPlacement.snowball().getSize() / (2 * 16), 0.5);
 		poseStack.translate(decorationPlacement.position());
@@ -237,7 +253,32 @@ public class SnowmanBlockEntityRenderer
 		poseStack.translate(-0.5, 0, -0.5);
 
 		submitNodeCollector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), parts,
-			new int[]{}, blockEntityRenderState.lightCoords, 0, 0);
+			BlockModelRenderState.EMPTY_TINTS, blockEntityRenderState.lightCoords, 0, 0);
+
+		poseStack.popPose();
+	}
+
+	private void submitWearable(@NonNull SnowballSize snowballSize, @NonNull SnowmanBlockEntityRenderState blockEntityRenderState,
+																				 @NonNull PoseStack poseStack, @NonNull SubmitNodeCollector submitNodeCollector) {
+		Optional<Identifier> modelIdOptional = blockEntityRenderState.wearableModels.get(snowballSize);
+		if (modelIdOptional.isEmpty()) {
+			return;
+		}
+
+		Minecraft minecraft = Minecraft.getInstance();
+		BlockStateModel model = ClientServiceLoader.MODEL_HELPER.getModel(minecraft, modelIdOptional.get());
+		if (model == null) {
+			return;
+		}
+
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		model.collectParts(AGoodSnowmanClientState.RANDOM, parts);
+
+		poseStack.pushPose();
+		poseStack.translate(0, (double)snowballSize.getSize() / (2 * 16), 0);
+
+		submitNodeCollector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), parts,
+			blockEntityRenderState.wearableTints.get(snowballSize), blockEntityRenderState.lightCoords, 0, 0);
 
 		poseStack.popPose();
 	}
