@@ -225,9 +225,16 @@ public class SnowmanBlockEntityRenderer
 
 
 		poseStack.pushPose();
-		poseStack.translate(0, (double)decorationPlacement.snowball().getSize() / (2 * 16), 0);
+		poseStack.translate(0.5, (double)decorationPlacement.snowball().getSize() / (2 * 16), 0.5);
 		poseStack.translate(decorationPlacement.position());
+		poseStack.rotate(decorationPlacement.face().getRotation());
 
+		Vec3 rotation = decorationPlacement.rotation();
+		poseStack.rotateDegrees(Axis.YP, (float) rotation.y);
+		poseStack.rotateDegrees(Axis.XP, (float) rotation.x);
+		poseStack.rotateDegrees(Axis.ZP, (float) rotation.z);
+
+		poseStack.translate(-0.5, 0, -0.5);
 
 		submitNodeCollector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), parts,
 			new int[]{}, blockEntityRenderState.lightCoords, 0, 0);

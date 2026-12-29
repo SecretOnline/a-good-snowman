@@ -169,9 +169,13 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 				SnowmanDecoration decoration = result.get();
 				itemStack.consume(decoration.getDrop().count(), player);
 
+				double maxRotationDeg = 5;
 				RandomSource random = level.getRandom();
-				Vec3 randomRotation = new Vec3((random.nextDouble() * 30) - 15, (random.nextDouble() * 30) - 15, (random.nextDouble() * 30) - 15);
-				DecorationPlacement placement = new DecorationPlacement(hit.ball(), hit.localPos(), randomRotation, decoration);
+				Vec3 randomRotation = new Vec3(
+					(random.nextDouble() * maxRotationDeg * 2) - maxRotationDeg,
+					(random.nextDouble() * maxRotationDeg * 2) - maxRotationDeg,
+					(random.nextDouble() * maxRotationDeg * 2) - maxRotationDeg);
+				DecorationPlacement placement = new DecorationPlacement(hit.ball(), hit.localFace(), hit.localPos(), randomRotation, decoration);
 
 				snowmanBlockEntity.addDecoration(placement);
 
