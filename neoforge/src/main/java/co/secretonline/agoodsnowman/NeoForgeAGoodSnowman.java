@@ -32,6 +32,6 @@ public class NeoForgeAGoodSnowman {
 
 	@SubscribeEvent
 	public static void registerRegistries(NewRegistryEvent event) {
-		event.register(ModRegistries.DECORATION_TYPE);
+		event.register(ModRegistries.SNOWMAN_DECORATION_TYPE);
 	}
 }

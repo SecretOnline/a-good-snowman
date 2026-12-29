@@ -1,7 +1,7 @@
 package co.secretonline.agoodsnowman.platform;
 
 import co.secretonline.agoodsnowman.AGoodSnowman;
-import co.secretonline.agoodsnowman.decoration.core.DecorationType;
+import co.secretonline.agoodsnowman.decoration.core.SnowmanDecorationType;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -28,7 +28,7 @@ public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 	public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZER = DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, AGoodSnowman.MOD_ID);
 	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB = DeferredRegister.create(BuiltInRegistries.CREATIVE_MODE_TAB, AGoodSnowman.MOD_ID);
 
-	public static final DeferredRegister<DecorationType<?>> DYNAMIC_DECORATION_TYPE = DeferredRegister.create(ModRegistries.DECORATION_TYPE_REGISTRY_KEY, AGoodSnowman.MOD_ID);
+	public static final DeferredRegister<SnowmanDecorationType<?>> DYNAMIC_DECORATION_TYPE = DeferredRegister.create(ModRegistries.SNOWMAN_DECORATION_TYPE_REGISTRY_KEY, AGoodSnowman.MOD_ID);
 
 	public void registerToBus(IEventBus modBus) {
 		BLOCK.register(modBus);
@@ -60,7 +60,7 @@ public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 		if (registryEquals(registry, BuiltInRegistries.CREATIVE_MODE_TAB)) {
 			return (DeferredRegister<T>) CREATIVE_MODE_TAB;
 		}
-		if (registry.key().equals(ModRegistries.DECORATION_TYPE_REGISTRY_KEY)) {
+		if (registry.key().equals(ModRegistries.SNOWMAN_DECORATION_TYPE_REGISTRY_KEY)) {
 			return (DeferredRegister<T>) DYNAMIC_DECORATION_TYPE;
 		}
 

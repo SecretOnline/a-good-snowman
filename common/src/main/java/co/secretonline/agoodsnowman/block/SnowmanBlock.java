@@ -1,15 +1,14 @@
 package co.secretonline.agoodsnowman.block;
 
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
-import co.secretonline.agoodsnowman.decoration.core.Decoration;
+import co.secretonline.agoodsnowman.decoration.core.SnowmanDecoration;
 import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
-import co.secretonline.agoodsnowman.decoration.core.DecorationType;
+import co.secretonline.agoodsnowman.decoration.core.SnowmanDecorationType;
 import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
 import co.secretonline.agoodsnowman.item.ModItems;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
-import co.secretonline.agoodsnowman.tag.ModItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -164,10 +163,10 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			}
 		}
 
-		for (DecorationType<? extends Decoration> decorationType : ModRegistries.DECORATION_TYPE) {
-			Optional<? extends Decoration> result = decorationType.fromItem(itemStack);
+		for (SnowmanDecorationType<? extends SnowmanDecoration> decorationType : ModRegistries.SNOWMAN_DECORATION_TYPE) {
+			Optional<? extends SnowmanDecoration> result = decorationType.fromItem(itemStack);
 			if (result.isPresent()) {
-				Decoration decoration = result.get();
+				SnowmanDecoration decoration = result.get();
 				itemStack.consume(decoration.getDrop().count(), player);
 
 				RandomSource random = level.getRandom();

@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
-public interface DecorationType<T extends Decoration> {
+public interface SnowmanDecorationType<T extends SnowmanDecoration> {
 	Optional<T> fromItem(ItemStack item);
 
 	MapCodec<T> getMapCodec();
