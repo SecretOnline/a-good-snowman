@@ -14,6 +14,7 @@ public class NeoForgeAGoodSnowmanModelProvider extends ModelProvider {
 	@Override
 	protected void registerModels(@NonNull BlockModelGenerators blockModels, @NonNull ItemModelGenerators itemModels) {
 		ModelDatagen.generateBlockModels(blockModels.blockStateOutput,  blockModels.itemModelOutput, blockModels.modelOutput);
+		ModelDatagen.generateSnowmanDecorationModels(blockModels.modelOutput);
 		ModelDatagen.generateItemModels(itemModels.itemModelOutput,  itemModels.modelOutput);
 	}
 }

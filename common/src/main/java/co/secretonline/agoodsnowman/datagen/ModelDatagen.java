@@ -3,8 +3,11 @@ package co.secretonline.agoodsnowman.datagen;
 import co.secretonline.agoodsnowman.AGoodSnowman;
 import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.block.ModBlocks;
+import co.secretonline.agoodsnowman.decoration.ModDecorations;
+import co.secretonline.agoodsnowman.decoration.SimpleSnowmanDecorationType;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.registries.ModRegistries;
 import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.data.models.ItemModelOutput;
 import net.minecraft.client.data.models.MultiVariant;
@@ -26,6 +29,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -214,5 +219,26 @@ public class ModelDatagen {
 	private static void simpleBlock(Block block, ItemModelOutput itemModelOutput) {
 		Identifier model = ModelLocationUtils.getModelLocation(block);
 		itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
+	}
+
+	private static final ModelTemplate DECORATION_BIT = new ModelTemplate(
+		Optional.of(AGoodSnowman.id("snowman_decoration/template_bit")), Optional.empty(), TextureSlot.TEXTURE);
+	private static final ModelTemplate DECORATION_CARROT = new ModelTemplate(
+		Optional.of(AGoodSnowman.id("snowman_decoration/template_carrot")), Optional.empty(), TextureSlot.TEXTURE);
+
+	public static void generateSnowmanDecorationModels(BiConsumer<Identifier, ModelInstance> modelOutput) {
+		simpleSnowmanDecoration(ModDecorations.COAL_DECORATION.get(), DECORATION_BIT, modelOutput);
+		simpleSnowmanDecoration(ModDecorations.CHARCOAL_DECORATION.get(), DECORATION_BIT, modelOutput);
+		simpleSnowmanDecoration(ModDecorations.CARROT_DECORATION.get(), DECORATION_CARROT, modelOutput);
+		simpleSnowmanDecoration(ModDecorations.GOLDEN_CARROT_DECORATION.get(), DECORATION_CARROT, modelOutput);
+	}
+
+	private static void simpleSnowmanDecoration(SimpleSnowmanDecorationType type, ModelTemplate template, BiConsumer<Identifier, ModelInstance> modelOutput) {
+		Identifier id = Objects.requireNonNull(ModRegistries.SNOWMAN_DECORATION_TYPE.getKey(type));
+		Identifier prefixedId = id.withPrefix("snowman_decoration/");
+		template.create(
+			prefixedId,
+			new TextureMapping().put(TextureSlot.TEXTURE, new Material(prefixedId)),
+			modelOutput);
 	}
 }

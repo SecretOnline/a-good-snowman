@@ -1,0 +1,6 @@
+{
+  "parent": "a_good_snowman:snowman_decoration/template_carrot",
+  "textures": {
+    "texture": "a_good_snowman:snowman_decoration/golden_carrot"
+  }
+}

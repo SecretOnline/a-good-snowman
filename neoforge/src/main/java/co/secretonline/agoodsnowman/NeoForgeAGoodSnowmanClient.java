@@ -1,12 +1,21 @@
 package co.secretonline.agoodsnowman;
 
+import co.secretonline.agoodsnowman.helper.SnowmanDecorationModelHelper;
 import co.secretonline.agoodsnowman.platform.ClientServiceLoader;
 import co.secretonline.agoodsnowman.platform.NeoForgeClientRegistryHelper;
+import co.secretonline.agoodsnowman.registries.ModRegistries;
 import co.secretonline.agoodsnowman.renderer.blockentity.ModBlockEntityRenderers;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+
+import java.util.Set;
 
 @Mod(value = AGoodSnowman.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = AGoodSnowman.MOD_ID, value = Dist.CLIENT)
@@ -20,5 +29,11 @@ public class NeoForgeAGoodSnowmanClient {
 		} else {
 			throw new NullPointerException("Registry helper was not for NeoForge");
 		}
+	}
+
+	@SubscribeEvent
+	public static void registerRegistries(ModelEvent.RegisterStandalone event) {
+		Set<Identifier> identifiers = SnowmanDecorationModelHelper.findDecorationModels(Minecraft.getInstance().getResourceManager());
+		ClientServiceLoader.MODEL_HELPER.registerModels(identifiers, event);
 	}
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "a_good_snowman:snowman_decoration/template_bit",
+  "textures": {
+    "texture": "a_good_snowman:snowman_decoration/charcoal"
+  }
+}

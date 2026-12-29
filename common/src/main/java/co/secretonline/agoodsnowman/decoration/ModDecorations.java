@@ -12,22 +12,22 @@ import net.minecraft.world.item.Items;
 import java.util.function.Supplier;
 
 public class ModDecorations {
-	public static final Supplier<SnowmanDecorationType<SimpleSnowmanDecorationType.SimpleSnowmanDecoration>> COAL_DECORATION = ServerServiceLoader.REGISTRY.register(
+	public static final Supplier<SimpleSnowmanDecorationType> COAL_DECORATION = ServerServiceLoader.REGISTRY.register(
 		ModRegistries.SNOWMAN_DECORATION_TYPE,
 		AGoodSnowman.id("coal"),
-		()-> new SimpleSnowmanDecorationType(predicateOf(Items.COAL),  AGoodSnowman.id("snowman_decoration/coal_bit")));
+		()-> new SimpleSnowmanDecorationType(predicateOf(Items.COAL),  AGoodSnowman.id("snowman_decoration/coal")));
 
-	public static final Supplier<SnowmanDecorationType<SimpleSnowmanDecorationType.SimpleSnowmanDecoration>> CHARCOAL_DECORATION = ServerServiceLoader.REGISTRY.register(
+	public static final Supplier<SimpleSnowmanDecorationType> CHARCOAL_DECORATION = ServerServiceLoader.REGISTRY.register(
 		ModRegistries.SNOWMAN_DECORATION_TYPE,
 		AGoodSnowman.id("charcoal"),
-		()-> new SimpleSnowmanDecorationType(predicateOf(Items.CHARCOAL),  AGoodSnowman.id("snowman_decoration/charcoal_bit")));
+		()-> new SimpleSnowmanDecorationType(predicateOf(Items.CHARCOAL),  AGoodSnowman.id("snowman_decoration/charcoal")));
 
-	public static final Supplier<SnowmanDecorationType<SimpleSnowmanDecorationType.SimpleSnowmanDecoration>> CARROT_DECORATION = ServerServiceLoader.REGISTRY.register(
+	public static final Supplier<SimpleSnowmanDecorationType> CARROT_DECORATION = ServerServiceLoader.REGISTRY.register(
 		ModRegistries.SNOWMAN_DECORATION_TYPE,
 		AGoodSnowman.id("carrot"),
 		()-> new SimpleSnowmanDecorationType(predicateOf(Items.CARROT),  AGoodSnowman.id("snowman_decoration/carrot")));
 
-	public static final Supplier<SnowmanDecorationType<SimpleSnowmanDecorationType.SimpleSnowmanDecoration>> GOLDEN_CARROT_DECORATION = ServerServiceLoader.REGISTRY.register(
+	public static final Supplier<SimpleSnowmanDecorationType> GOLDEN_CARROT_DECORATION = ServerServiceLoader.REGISTRY.register(
 		ModRegistries.SNOWMAN_DECORATION_TYPE,
 		AGoodSnowman.id("golden_carrot"),
 		()-> new SimpleSnowmanDecorationType(predicateOf(Items.GOLDEN_CARROT),  AGoodSnowman.id("snowman_decoration/golden_carrot")));

@@ -15,6 +15,7 @@ public class FabricAGoodSnowmanModelProvider extends FabricModelProvider {
 	@Override
 	public void generateBlockStateModels(@NonNull BlockModelGenerators blockStateModelGenerator) {
 		ModelDatagen.generateBlockModels(blockStateModelGenerator.blockStateOutput, blockStateModelGenerator.itemModelOutput, blockStateModelGenerator.modelOutput);
+		ModelDatagen.generateSnowmanDecorationModels(blockStateModelGenerator.modelOutput);
 	}
 
 	@Override

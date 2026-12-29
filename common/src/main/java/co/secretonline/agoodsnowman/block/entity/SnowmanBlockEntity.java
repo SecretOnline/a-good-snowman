@@ -89,13 +89,19 @@ public class SnowmanBlockEntity extends BlockEntity {
 		return currentDistance <= 0.1 ? currentDecoration : null;
 	}
 
+	public List<DecorationPlacement> getDecorationsForSnowball(SnowballSize snowballSize) {
+		return this.decorations.stream()
+			.filter(decorationPlacement -> decorationPlacement.snowball() == snowballSize)
+			.toList();
+	}
+
 	@Override
 	protected void saveAdditional(@NonNull ValueOutput writeView) {
 		super.saveAdditional(writeView);
 
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			writeView.storeNullable(snowballSize.getSerializedName() + "_rotation", Codec.DOUBLE, getRotation(snowballSize));
-			writeView.storeNullable(snowballSize.getSerializedName() + "_item", ItemStack.CODEC, getItem(snowballSize));
+			writeView.storeNullable(snowballSize.getSerializedName() + "_item", ItemStack.OPTIONAL_CODEC, getItem(snowballSize));
 		}
 
 		writeView.store("decorations", DecorationPlacement.CODEC.listOf(), decorations);
@@ -107,7 +113,7 @@ public class SnowmanBlockEntity extends BlockEntity {
 
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			snowballRotations.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_rotation", Codec.DOUBLE).orElse(DEFAULT_ROTATION));
-			snowballItems.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_item", ItemStack.CODEC).orElse(DEFAULT_ITEM_STACK));
+			snowballItems.put(snowballSize, readView.read(snowballSize.getSerializedName() + "_item", ItemStack.OPTIONAL_CODEC).orElse(DEFAULT_ITEM_STACK));
 		}
 
 		decorations.clear();

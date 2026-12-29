@@ -4,6 +4,8 @@ import java.util.ServiceLoader;
 
 public class ClientServiceLoader {
 
+	public static final ModelHelper MODEL_HELPER = load(ModelHelper.class);
+
 	public static final ClientRegistryHelper REGISTRY = load(ClientRegistryHelper.class);
 
 	public static <T> T load(Class<T> clazz) {

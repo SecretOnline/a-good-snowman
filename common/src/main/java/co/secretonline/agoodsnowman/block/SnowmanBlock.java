@@ -193,7 +193,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 					SoundSource.BLOCKS, 1.0F, 1.0F);
 				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
 
-				return InteractionResult.PASS;
+				return InteractionResult.SUCCESS;
 			}
 
 			DecorationPlacement placement = snowmanBlockEntity.getDecorationForHit(hit);
@@ -205,7 +205,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 					SoundSource.BLOCKS, 1.0F, 1.0F);
 				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
 
-				return InteractionResult.PASS;
+				return InteractionResult.SUCCESS;
 			}
 		}
 

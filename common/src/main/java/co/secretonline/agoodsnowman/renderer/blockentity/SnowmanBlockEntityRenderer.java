@@ -1,11 +1,14 @@
 package co.secretonline.agoodsnowman.renderer.blockentity;
 
+import co.secretonline.agoodsnowman.AGoodSnowmanClientState;
 import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.block.ModBlocks;
 import co.secretonline.agoodsnowman.block.SnowmanBlock;
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
+import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.mixin.EntityRenderDispatcherAccessor;
+import co.secretonline.agoodsnowman.platform.ClientServiceLoader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -16,6 +19,8 @@ import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -26,6 +31,7 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -45,7 +51,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -109,6 +117,7 @@ public class SnowmanBlockEntityRenderer
 			blockModelResolver.update(state.models.get(size), SINGLE_BALL_BLOCK_STATES.get(size), BLOCK_DISPLAY_CONTEXT);
 			state.rotations.put(size, blockEntity.getRotation(size));
 			state.items.put(size, blockEntity.getItem(size));
+			state.decorations.put(size, blockEntity.getDecorationsForSnowball(size));
 		}
 
 		// Special handling for head items. Why are there multiple ways of handling head rendering?
@@ -148,14 +157,20 @@ public class SnowmanBlockEntityRenderer
 
 			height += snowballSize.getSize() / 16.0;
 
-			// Draw
+			// Draw snowball
 			blockEntityRenderState.models.get(snowballSize)
 					.submit(poseStack, submitNodeCollector, blockEntityRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 
+			// Render equipped items
 			if (snowballSize == SnowballSize.SMALL) {
 				submitHeadItem(blockEntityRenderState, poseStack, submitNodeCollector);
 			} else {
 				// TODO: render other parts
+			}
+
+			// Render decorations.
+			for (DecorationPlacement decorationPlacement : blockEntityRenderState.decorations.get(snowballSize)) {
+				submitDecorationPlacement(decorationPlacement, blockEntityRenderState, poseStack, submitNodeCollector);
 			}
 
 			poseStack.popPose();
@@ -193,6 +208,29 @@ public class SnowmanBlockEntityRenderer
 			CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
 			blockEntityRenderState.itemStackRenderState.submit(poseStack, submitNodeCollector, blockEntityRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 		}
+
+		poseStack.popPose();
+	}
+
+	private void submitDecorationPlacement(@NonNull DecorationPlacement decorationPlacement, @NonNull SnowmanBlockEntityRenderState blockEntityRenderState,
+																				 @NonNull PoseStack poseStack, @NonNull SubmitNodeCollector submitNodeCollector) {
+		Minecraft minecraft = Minecraft.getInstance();
+		BlockStateModel model = ClientServiceLoader.MODEL_HELPER.getModel(minecraft, decorationPlacement.decoration().getModelIdentifier());
+		if (model == null) {
+			return;
+		}
+
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		model.collectParts(AGoodSnowmanClientState.RANDOM, parts);
+
+
+		poseStack.pushPose();
+		poseStack.translate(0, (double)decorationPlacement.snowball().getSize() / (2 * 16), 0);
+		poseStack.translate(decorationPlacement.position());
+
+
+		submitNodeCollector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), parts,
+			new int[]{}, blockEntityRenderState.lightCoords, 0, 0);
 
 		poseStack.popPose();
 	}

@@ -32,12 +32,17 @@ const SNOWBALL_PARTS = [
   "snowball_small_on_medium",
   "snowball_small_on_medium_large",
 ];
+const DECORATION_PARTS = ["template_bit", "template_carrot"];
 
-const INPUT_FILE = resolve(
+const BLOCK_INPUT_FILE = resolve(
   import.meta.dirname,
   "../blockbench/partial_snow_layer.json",
 );
-const OUTPUT_DIR = resolve(
+const DECORATION_TEMPLATE_INPUT_FILE = resolve(
+  import.meta.dirname,
+  "../blockbench/decorations.json",
+);
+const BLOCK_OUTPUT_DIR = resolve(
   import.meta.dirname,
   "../common/src/main/resources/assets/a_good_snowman/models/block",
 );
@@ -45,30 +50,63 @@ const ITEM_OUTPUT_DIR = resolve(
   import.meta.dirname,
   "../common/src/main/resources/assets/a_good_snowman/models/item",
 );
-
-const baseModel: SimpleModel = JSON.parse(
-  await readFile(INPUT_FILE, { encoding: "utf-8" }),
+const DECORATION_OUTPUT_DIR = resolve(
+  import.meta.dirname,
+  "../common/src/main/resources/assets/a_good_snowman/models/snowman_decoration",
 );
 
-await mkdir(OUTPUT_DIR, { recursive: true });
+const baseBlockModel: SimpleModel = JSON.parse(
+  await readFile(BLOCK_INPUT_FILE, { encoding: "utf-8" }),
+);
+const decorationBlockModel: SimpleModel = JSON.parse(
+  await readFile(DECORATION_TEMPLATE_INPUT_FILE, { encoding: "utf-8" }),
+);
+
+await mkdir(BLOCK_OUTPUT_DIR, { recursive: true });
 await mkdir(ITEM_OUTPUT_DIR, { recursive: true });
+await mkdir(DECORATION_OUTPUT_DIR, { recursive: true });
 
 async function writeBlockModelParts(parts: string[]) {
   for (const part of parts) {
-    const element = baseModel.elements.find((element) => element.name === part);
+    const element = baseBlockModel.elements.find(
+      (element) => element.name === part,
+    );
     if (!element) {
-      throw new Error(`No element named ${part} in ${INPUT_FILE}`);
+      throw new Error(`No element named ${part} in ${BLOCK_INPUT_FILE}`);
     }
 
     const filename = `${part}.json`;
     const newModel: SimpleModel = {
-      textures: baseModel.textures,
+      textures: baseBlockModel.textures,
       elements: [element],
     };
 
     console.log(`Writing block model ${filename}`);
     const contents = await format(JSON.stringify(newModel), { parser: "json" });
-    await writeFile(resolve(OUTPUT_DIR, filename), contents);
+    await writeFile(resolve(BLOCK_OUTPUT_DIR, filename), contents);
+  }
+}
+
+async function writeDecorationModelParts(parts: string[]) {
+  for (const part of parts) {
+    const element = decorationBlockModel.elements.find(
+      (element) => element.name === part,
+    );
+    if (!element) {
+      throw new Error(
+        `No element named ${part} in ${DECORATION_TEMPLATE_INPUT_FILE}`,
+      );
+    }
+
+    const filename = `${part}.json`;
+    const newModel: SimpleModel = {
+      textures: { particle: "#texture" },
+      elements: [element],
+    };
+
+    console.log(`Writing decoration model ${filename}`);
+    const contents = await format(JSON.stringify(newModel), { parser: "json" });
+    await writeFile(resolve(DECORATION_OUTPUT_DIR, filename), contents);
   }
 }
 
@@ -81,8 +119,8 @@ async function writeItemModelCombined(
 
   const filename = `${name}.json`;
   const newModel: SimpleModel = {
-    textures: baseModel.textures,
-    elements: baseModel.elements.filter((element) =>
+    textures: baseBlockModel.textures,
+    elements: baseBlockModel.elements.filter((element) =>
       partsSet.has(element.name),
     ),
     ...(overrides ?? {}),
@@ -90,7 +128,7 @@ async function writeItemModelCombined(
 
   console.log(`Writing item model ${filename}`);
   const contents = await format(JSON.stringify(newModel), { parser: "json" });
-  await writeFile(resolve(OUTPUT_DIR, filename), contents);
+  await writeFile(resolve(BLOCK_OUTPUT_DIR, filename), contents);
 }
 
 await writeBlockModelParts(PARTIAL_SNOW_LAYER_PARTS);
@@ -112,3 +150,4 @@ await writeItemModelCombined(
     parent: "block/block",
   },
 );
+await writeDecorationModelParts(DECORATION_PARTS);
