@@ -287,7 +287,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			if (level.getBlockEntity(destinationPos) instanceof SnowmanBlockEntity snowmanBlockEntity) {
 				Vec3 toPlayer = player.position().subtract(Vec3.atBottomCenterOf(destinationPos));
 				double angleToPlayer = Math.toDegrees(Math.atan2(toPlayer.x, toPlayer.z));
-				double snappedAngle = Mth.wrapDegrees(Math.round(angleToPlayer / 15.0) * 15.0);
+				double snappedAngle = Mth.wrapDegrees((Math.round(angleToPlayer / 15.0) * 15.0) + 180);
 
 				snowmanBlockEntity.setRotation(SnowballSize.SMALL, snappedAngle);
 				snowmanBlockEntity.setRotation(SnowballSize.MEDIUM, snappedAngle);

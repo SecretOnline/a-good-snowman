@@ -35,6 +35,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -43,8 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 
 public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
@@ -214,6 +215,34 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		}
 
 		return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+	}
+
+	@Override
+	protected @NonNull List<ItemStack> getDrops(@NonNull BlockState state, LootParams.@NonNull Builder params) {
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+			return Collections.emptyList();
+		}
+
+		List<ItemStack> items = new ArrayList<>(super.getDrops(state, params));
+
+		BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+		if (blockEntity instanceof SnowmanBlockEntity snowmanBlockEntity) {
+			for (SnowballSize snowballSize : SnowballSize.values()) {
+				ItemStack snowballItem = snowmanBlockEntity.getItem(snowballSize);
+				if (!snowballItem.isEmpty()) {
+					items.add(snowballItem);
+				}
+
+				for (DecorationPlacement decorationPlacement : snowmanBlockEntity.getDecorationsForSnowball(snowballSize)) {
+					ItemStack decorationItem = decorationPlacement.decoration().getDrop();
+					if (!decorationItem.isEmpty()) {
+						items.add(decorationItem);
+					}
+				}
+			}
+		}
+
+		return items;
 	}
 
 	@Override

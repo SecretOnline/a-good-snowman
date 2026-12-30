@@ -72,7 +72,6 @@ public class ModBlocks {
 			.mapColor(MapColor.SNOW)
 			.noOcclusion()
 			.strength(0.1F)
-			.requiresCorrectToolForDrops()
 			.sound(BlockSoundSets.SNOW)
 			.pushReaction(PushReaction.POPPED)
 			.setId(SNOWMAN_KEY)));
