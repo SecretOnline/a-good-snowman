@@ -253,12 +253,12 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			if (BaseSnowball.getNumberOfSnowballs(newDestinationState) == SnowballSize.values().length) {
 				becomesSnowman = true;
 				newDestinationState = ModBlocks.SNOWMAN_BLOCK.get().defaultBlockState()
-					.setValue(NORTH, state.getValue(NORTH))
-					.setValue(EAST, state.getValue(EAST))
-					.setValue(SOUTH, state.getValue(SOUTH))
-					.setValue(WEST, state.getValue(WEST))
+					.setValue(NORTH, newDestinationState.getValue(NORTH))
+					.setValue(EAST, newDestinationState.getValue(EAST))
+					.setValue(SOUTH, newDestinationState.getValue(SOUTH))
+					.setValue(WEST, newDestinationState.getValue(WEST))
 					.setValue(HALF, DoubleBlockHalf.LOWER)
-					.setValue(SNOWY, state.getValue(SNOWY));
+					.setValue(SNOWY, newDestinationState.getValue(SNOWY));
 			}
 		} else {
 			return InteractionResult.PASS;
@@ -293,6 +293,9 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 				snowmanBlockEntity.setRotation(SnowballSize.MEDIUM, snappedAngle);
 				snowmanBlockEntity.setRotation(SnowballSize.LARGE, snappedAngle);
 			}
+
+			level.playSound(null, destinationPos, SoundEvents.PLAYER_LEVELUP,
+				SoundSource.BLOCKS, 1.0F, 2.0F);
 		} else {
 			level.setBlockAndUpdate(destinationPos, newDestinationState);
 			if (!survivesAtDestination) {
@@ -347,7 +350,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		}
 
 		// Check to see if the above block was destroyed.
-		if (directionToNeighbour == Direction.UP) {
+		if (state.getValue(HALF) == DoubleBlockHalf.LOWER && directionToNeighbour == Direction.UP) {
 			if (BaseSnowball.hasMultipleSnowballs(state) && level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWBALL_BLOCK.get()) {
 				return Blocks.AIR.defaultBlockState();
 			}

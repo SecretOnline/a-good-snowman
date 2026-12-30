@@ -248,7 +248,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		}
 
 		// Check to see if the above block was destroyed.
-		if (directionToNeighbour == Direction.UP) {
+		if (state.getValue(HALF) == DoubleBlockHalf.LOWER && directionToNeighbour == Direction.UP) {
 			if (level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWMAN_BLOCK.get()) {
 				return Blocks.AIR.defaultBlockState();
 			}
