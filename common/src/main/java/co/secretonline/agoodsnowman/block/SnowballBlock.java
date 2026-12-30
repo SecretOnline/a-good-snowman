@@ -4,9 +4,14 @@ import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
 import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.item.component.ModComponents;
+import co.secretonline.agoodsnowman.item.component.PartialSnowComponent;
+import co.secretonline.agoodsnowman.item.component.SnowballsComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,6 +46,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -371,11 +377,45 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		BlockPos pos = context.getClickedPos();
 		Level level = context.getLevel();
 		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
-			return this.defaultBlockState()
-				.setValue(HALF, DoubleBlockHalf.LOWER);
+			BlockState newState = this.defaultBlockState()
+				.setValue(HALF, DoubleBlockHalf.LOWER)
+				.setValue(SNOWY, false);
+
+			ItemStack item = context.getItemInHand();
+			if (item.has(ModComponents.PARTIAL_SNOW.get())) {
+				newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
+					.applyToBlockState(newState)
+					.setValue(SNOWY, true);
+			}
+			if (item.has(ModComponents.SNOWBALLS.get())) {
+				newState = Objects.requireNonNull(item.get(ModComponents.SNOWBALLS.get())).applyToBlockState(newState);
+			}
+
+			return newState;
 		} else {
 			return null;
 		}
+	}
+
+	@Override
+	protected @NonNull ItemStack getCloneItemStack(@NonNull LevelReader level, @NonNull BlockPos pos, @NonNull BlockState state, boolean includeData) {
+		BlockPos lowerPos = SnowballHelper.getLowerPos(state, pos);
+		BlockState lowerState = level.getBlockState(lowerPos);
+
+		ItemStack item = super.getCloneItemStack(level, lowerPos, lowerState, includeData);
+
+		if (includeData) {
+			DataComponentPatch.Builder builder = DataComponentPatch.builder();
+
+			builder.set(ModComponents.SNOWBALLS.get(), SnowballsComponent.fromBlockState(lowerState));
+			if (state.getValue(SNOWY)) {
+				builder.set(ModComponents.PARTIAL_SNOW.get(), PartialSnowComponent.fromBlockState(lowerState));
+			}
+
+			item.applyComponents(builder.build());
+		}
+
+		return item;
 	}
 
 	@Override

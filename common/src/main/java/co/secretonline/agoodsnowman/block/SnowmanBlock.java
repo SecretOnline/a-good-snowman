@@ -1,5 +1,6 @@
 package co.secretonline.agoodsnowman.block;
 
+import co.secretonline.agoodsnowman.AGoodSnowman;
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
 import co.secretonline.agoodsnowman.decoration.core.SnowmanDecoration;
 import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
@@ -8,19 +9,28 @@ import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.item.component.ModComponents;
+import co.secretonline.agoodsnowman.item.component.PartialSnowComponent;
+import co.secretonline.agoodsnowman.item.component.SnowballsComponent;
+import co.secretonline.agoodsnowman.item.component.SnowmanContentsComponent;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -35,6 +45,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -298,11 +309,41 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		BlockPos pos = context.getClickedPos();
 		Level level = context.getLevel();
 		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
-			return this.defaultBlockState()
-				.setValue(HALF, DoubleBlockHalf.LOWER);
+			BlockState newState = this.defaultBlockState()
+				.setValue(HALF, DoubleBlockHalf.LOWER)
+				.setValue(SNOWY, false);
+
+			ItemStack item = context.getItemInHand();
+			if (item.has(ModComponents.PARTIAL_SNOW.get())) {
+				newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
+					.applyToBlockState(newState)
+					.setValue(SNOWY, true);
+			}
+
+			return newState;
 		} else {
 			return null;
 		}
+	}
+
+	@Override
+	protected @NonNull ItemStack getCloneItemStack(@NonNull LevelReader level, @NonNull BlockPos pos, @NonNull BlockState state, boolean includeData) {
+		BlockPos lowerPos = SnowballHelper.getLowerPos(state, pos);
+		BlockState lowerState = level.getBlockState(lowerPos);
+
+		ItemStack item = super.getCloneItemStack(level, lowerPos, lowerState, includeData);
+
+		if (includeData) {
+			DataComponentPatch.Builder builder = DataComponentPatch.builder();
+
+			if (state.getValue(SNOWY)) {
+				builder.set(ModComponents.PARTIAL_SNOW.get(), PartialSnowComponent.fromBlockState(lowerState));
+			}
+
+			item.applyComponents(builder.build());
+		}
+
+		return item;
 	}
 
 	@Override

@@ -8,6 +8,10 @@ import net.minecraft.world.phys.Vec3;
 
 public record DecorationPlacement(SnowballSize snowball, Direction face, Vec3 position, Vec3 rotation, SnowmanDecoration decoration) {
 
+	public DecorationPlacement copy() {
+		return new DecorationPlacement(snowball, face, position, rotation, decoration.copy());
+	}
+
 	public static final Codec<DecorationPlacement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			SnowballSize.CODEC.fieldOf("snowball").forGetter(DecorationPlacement::snowball),
 			Direction.CODEC.fieldOf("face").forGetter(DecorationPlacement::face),

@@ -47,6 +47,11 @@ public final class SimpleSnowmanDecorationType implements SnowmanDecorationType<
 		}
 
 		@Override
+		public SnowmanDecoration copy() {
+			return new SimpleSnowmanDecoration(type, item.copy());
+		}
+
+		@Override
 		public SnowmanDecorationType<SimpleSnowmanDecoration> getDecorationType() {
 			return type;
 		}

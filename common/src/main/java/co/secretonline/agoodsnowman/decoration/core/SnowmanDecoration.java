@@ -10,6 +10,8 @@ public interface SnowmanDecoration {
 
 	Identifier getModelIdentifier();
 
+	SnowmanDecoration copy();
+
 	SnowmanDecorationType<? extends SnowmanDecoration> getDecorationType();
 
 	Codec<SnowmanDecoration> CODEC = ModRegistries.SNOWMAN_DECORATION_TYPE.byNameCodec()

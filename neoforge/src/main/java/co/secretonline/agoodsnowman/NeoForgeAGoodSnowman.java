@@ -5,6 +5,7 @@ import co.secretonline.agoodsnowman.block.entity.ModBlockEntities;
 import co.secretonline.agoodsnowman.decoration.ModDecorations;
 import co.secretonline.agoodsnowman.item.ModCreativeModeTabs;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.item.component.ModComponents;
 import co.secretonline.agoodsnowman.platform.NeoForgeServerRegistryHelper;
 import co.secretonline.agoodsnowman.platform.ServerServiceLoader;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
@@ -25,6 +26,7 @@ public class NeoForgeAGoodSnowman {
 		ModBlocks.initialize();
 		ModBlockEntities.initialize();
 		ModItems.initialize();
+		ModComponents.initialize();
 		ModCreativeModeTabs.initialize();
 
 		if (ServerServiceLoader.REGISTRY instanceof NeoForgeServerRegistryHelper neoForgeRegistryHelper) {

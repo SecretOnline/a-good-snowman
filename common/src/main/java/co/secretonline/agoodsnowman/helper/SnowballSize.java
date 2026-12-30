@@ -72,4 +72,5 @@ public enum SnowballSize implements StringRepresentable {
 	}
 
 	public static final Codec<SnowballSize> CODEC = StringRepresentable.fromEnum(SnowballSize::values);
+	public static final EnumMapCodecGenerator<SnowballSize> ENUM_MAP_CODEC_GENERATOR = new EnumMapCodecGenerator<>(SnowballSize.class);
 }

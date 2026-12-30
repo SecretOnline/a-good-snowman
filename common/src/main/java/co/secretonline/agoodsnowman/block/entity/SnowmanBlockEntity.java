@@ -1,11 +1,17 @@
 package co.secretonline.agoodsnowman.block.entity;
 
 import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
+import co.secretonline.agoodsnowman.decoration.core.SnowmanDecoration;
+import co.secretonline.agoodsnowman.decoration.core.SnowmanDecorationType;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
+import co.secretonline.agoodsnowman.item.component.ModComponents;
+import co.secretonline.agoodsnowman.item.component.SnowmanContentsComponent;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -22,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Optional;
 
 public class SnowmanBlockEntity extends BlockEntity {
 	private static final double DEFAULT_ROTATION = 0;
@@ -96,6 +103,41 @@ public class SnowmanBlockEntity extends BlockEntity {
 	}
 
 	@Override
+	protected void applyImplicitComponents(final @NonNull DataComponentGetter components) {
+		super.applyImplicitComponents(components);
+
+		SnowmanContentsComponent contentsComponent = components.get(ModComponents.SNOWMAN_CONTENTS.get());
+		if (contentsComponent != null) {
+			this.snowballRotations.putAll(contentsComponent.rotations());
+			this.snowballItems.putAll(cloneItems(contentsComponent.items()));
+			this.decorations.clear();
+			this.decorations.addAll(cloneDecorations(contentsComponent.decorations()));
+		}
+	}
+
+	@Override
+	protected void collectImplicitComponents(final DataComponentMap.@NonNull Builder components) {
+		super.collectImplicitComponents(components);
+
+		components.set(
+			ModComponents.SNOWMAN_CONTENTS.get(),
+			new SnowmanContentsComponent(
+				this.snowballRotations,
+				cloneItems(this.snowballItems),
+				cloneDecorations(this.decorations)));
+	}
+
+	private static EnumMap<SnowballSize, ItemStack> cloneItems(EnumMap<SnowballSize, ItemStack> original) {
+		EnumMap<SnowballSize, ItemStack> newMap = original.clone();
+		original.forEach(((snowballSize, itemStack) -> newMap.put(snowballSize, itemStack.copy())));
+		return newMap;
+	}
+
+	private static List<DecorationPlacement> cloneDecorations(List<DecorationPlacement> original) {
+		return original.stream().map(DecorationPlacement::copy).toList();
+	}
+
+	@Override
 	protected void saveAdditional(@NonNull ValueOutput writeView) {
 		super.saveAdditional(writeView);
 
@@ -131,7 +173,7 @@ public class SnowmanBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void removeComponentsFromTag(ValueOutput valueOutput) {
+	public void removeComponentsFromTag(@NonNull ValueOutput valueOutput) {
 
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			valueOutput.discard(snowballSize.getSerializedName() + "_rotation");

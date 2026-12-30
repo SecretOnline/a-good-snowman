@@ -1,10 +1,14 @@
 package co.secretonline.agoodsnowman.block;
 
+import co.secretonline.agoodsnowman.item.component.ModComponents;
+import co.secretonline.agoodsnowman.item.component.PartialSnowComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
@@ -14,13 +18,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.function.Function;
 
 public class PartialSnowLayerBlock extends Block implements BasePartialSnow {
@@ -96,6 +103,31 @@ public class PartialSnowLayerBlock extends Block implements BasePartialSnow {
 		return !state.canSurvive(level, pos)
 			? Blocks.AIR.defaultBlockState()
 			: super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+	}
+
+	@Override
+	public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+		BlockState newState = this.defaultBlockState();
+
+		ItemStack item = context.getItemInHand();
+		if (item.has(ModComponents.PARTIAL_SNOW.get())) {
+			newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get())).applyToBlockState(newState);
+		}
+
+		return newState;
+	}
+
+	@Override
+	protected @NonNull ItemStack getCloneItemStack(@NonNull LevelReader level, @NonNull BlockPos pos, @NonNull BlockState state, boolean includeData) {
+		ItemStack item = super.getCloneItemStack(level, pos, state, includeData);
+
+		if (includeData) {
+			item.applyComponents(DataComponentPatch.builder()
+				.set(ModComponents.PARTIAL_SNOW.get(), PartialSnowComponent.fromBlockState(state))
+				.build());
+		}
+
+		return item;
 	}
 
 	@Override
