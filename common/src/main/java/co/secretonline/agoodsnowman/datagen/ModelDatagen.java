@@ -205,6 +205,8 @@ public class ModelDatagen {
 		tintedItem(ModItems.SNOWBALL_MITTEN_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput, modelOutput);
 		tintedItemOverlay(ModItems.SCARF_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput, modelOutput);
 
+		simpleTintedItem(ModItems.STOVEPIPE_HAT_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput);
+
 		simpleBlock(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get(), itemModelOutput);
 		simpleBlock(ModBlocks.SNOWBALL_BLOCK.get(), itemModelOutput);
 	}
@@ -229,6 +231,11 @@ public class ModelDatagen {
 	private static void simpleBlock(Block block, ItemModelOutput itemModelOutput) {
 		Identifier model = ModelLocationUtils.getModelLocation(block);
 		itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
+	}
+
+	private static void simpleTintedItem(Item item, int defaultColor, ItemModelOutput itemModelOutput) {
+		Identifier model = ModelLocationUtils.getModelLocation(item);
+		itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, new Dye(defaultColor)));
 	}
 
 	private static final ModelTemplate DECORATION_BIT = new ModelTemplate(

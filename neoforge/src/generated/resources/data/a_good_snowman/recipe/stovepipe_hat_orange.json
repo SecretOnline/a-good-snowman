@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "a_good_snowman_stovepipe_hat",
+  "key": {
+    "b": "minecraft:black_carpet",
+    "c": "minecraft:orange_carpet"
+  },
+  "pattern": [
+    "bbb",
+    "c c"
+  ],
+  "result": {
+    "components": {
+      "minecraft:dyed_color": -425955
+    },
+    "id": "a_good_snowman:stovepipe_hat"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "group": "scarf",
+  "group": "a_good_snowman_scarf",
   "key": {
     "c": "minecraft:light_blue_carpet"
   },

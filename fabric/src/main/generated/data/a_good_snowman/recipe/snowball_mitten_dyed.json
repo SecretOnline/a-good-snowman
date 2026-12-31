@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_dye",
   "dye": "#minecraft:dyes",
-  "group": "snowball_mitten_dyed",
+  "group": "a_good_snowmansnowball_mitten_dyed",
   "result": {
     "id": "a_good_snowman:snowball_mitten"
   },

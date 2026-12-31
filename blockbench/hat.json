@@ -1,0 +1,58 @@
+{
+	"format_version": "26.3",
+	"texture_size": [64, 64],
+	"textures": {
+		"particle": "a_good_snowman:item/stovepipe_hat_overlay",
+		"texture": "block/stovepipe_hat",
+		"overlay": "a_good_snowman:item/stovepipe_hat_overlay"
+	},
+	"elements": [
+		{
+			"name": "crown",
+			"from": [4, 0, 4],
+			"to": [12, 10, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4, 0, 4]},
+			"faces": {
+				"north": {"uv": [2, 2, 4, 4.5], "texture": "#texture"},
+				"east": {"uv": [0, 2, 2, 4.5], "texture": "#texture"},
+				"south": {"uv": [6, 2, 8, 4.5], "texture": "#texture"},
+				"west": {"uv": [4, 2, 6, 4.5], "texture": "#texture"},
+				"up": {"uv": [4, 2, 2, 0], "texture": "#texture"},
+				"down": {"uv": [6, 0, 4, 2], "texture": "#texture"}
+			}
+		},
+		{
+			"name": "hatband",
+			"from": [4, 0, 4],
+			"to": [12, 10, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4, 0, 4]},
+			"faces": {
+				"north": {"uv": [10, 2, 12, 4.5], "texture": "#overlay"},
+				"east": {"uv": [8, 2, 10, 4.5], "texture": "#overlay"},
+				"south": {"uv": [14, 2, 16, 4.5], "texture": "#overlay"},
+				"west": {"uv": [12, 2, 14, 4.5], "texture": "#overlay"},
+				"up": {"uv": [12, 2, 10, 0], "texture": "#overlay"},
+				"down": {"uv": [14, 0, 12, 2], "texture": "#overlay"}
+			}
+		},
+		{
+			"name": "brim",
+			"from": [2, 0, 2],
+			"to": [14, 0, 14],
+			"rotation": {"angle": 0, "axis": "y", "origin": [2, 0, 2]},
+			"faces": {
+				"up": {"uv": [3, 7.5, 0, 4.5], "texture": "#texture"},
+				"down": {"uv": [3, 4.5, 0, 7.5], "texture": "#texture"}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "stovepipe",
+			"origin": [4, 0, 4],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1, 2]
+		}
+	]
+}

@@ -40,6 +40,9 @@ const DECORATION_PART_COLLECTIONS: Record<string, string[]> = {
 const WEARABLE_PART_COLLECTIONS: Record<string, string[]> = {
   scarf: ["snowball_medium_clothing", "snowball_medium_clothing_overlay"],
 };
+const HAT_PART_COLLECTIONS: Record<string, string[]> = {
+  stovepipe_hat: ["crown", "hatband", "brim"],
+};
 
 const BLOCK_INPUT_FILE = resolve(
   import.meta.dirname,
@@ -49,6 +52,7 @@ const DECORATION_TEMPLATE_INPUT_FILE = resolve(
   import.meta.dirname,
   "../blockbench/decorations.json",
 );
+const HAT_INPUT_FILE = resolve(import.meta.dirname, "../blockbench/hat.json");
 const BLOCK_OUTPUT_DIR = resolve(
   import.meta.dirname,
   "../common/src/main/resources/assets/a_good_snowman/models/block",
@@ -71,6 +75,9 @@ const baseBlockModel: SimpleModel = JSON.parse(
 );
 const decorationBlockModel: SimpleModel = JSON.parse(
   await readFile(DECORATION_TEMPLATE_INPUT_FILE, { encoding: "utf-8" }),
+);
+const hatModel: SimpleModel = JSON.parse(
+  await readFile(HAT_INPUT_FILE, { encoding: "utf-8" }),
 );
 
 await mkdir(BLOCK_OUTPUT_DIR, { recursive: true });
@@ -166,6 +173,27 @@ async function writeItemModelCombined(
   await writeFile(resolve(BLOCK_OUTPUT_DIR, filename), contents);
 }
 
+async function writeHatModelParts(collections: Record<string, string[]>) {
+  for (const [id, parts] of Object.entries(collections)) {
+    const elements = hatModel.elements.filter((element) =>
+      parts.includes(element.name),
+    );
+    if (elements.length === 0) {
+      throw new Error(`No elements in collection ${id} in ${HAT_INPUT_FILE}`);
+    }
+
+    const filename = `${id}.json`;
+    const newModel: SimpleModel = {
+      textures: { particle: "#texture" },
+      elements,
+    };
+
+    console.log(`Writing wearable model ${filename}`);
+    const contents = await format(JSON.stringify(newModel), { parser: "json" });
+    await writeFile(resolve(ITEM_OUTPUT_DIR, filename), contents);
+  }
+}
+
 await writeBlockModelParts(PARTIAL_SNOW_LAYER_PARTS);
 await writeBlockModelParts(SNOWBALL_PARTS);
 await writeItemModelCombined("partial_snow_layer", PARTIAL_SNOW_LAYER_PARTS, {
@@ -187,3 +215,4 @@ await writeItemModelCombined(
 );
 await writeDecorationModelParts(DECORATION_PART_COLLECTIONS);
 await writeWearableModelParts(WEARABLE_PART_COLLECTIONS);
+await writeHatModelParts(HAT_PART_COLLECTIONS);

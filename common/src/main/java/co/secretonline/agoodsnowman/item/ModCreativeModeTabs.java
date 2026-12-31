@@ -49,6 +49,12 @@ public class ModCreativeModeTabs {
 			consumer.accept(item);
 		});
 		ColorCollection.VALUES.forEach(color -> {
+			ItemStack item = new ItemStack(ModItems.STOVEPIPE_HAT_ITEM.get());
+			item.applyComponents(DataComponentMap.builder()
+				.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(color))).build());
+			consumer.accept(item);
+		});
+		ColorCollection.VALUES.forEach(color -> {
 			ItemStack item = new ItemStack(ModItems.SCARF_ITEM.get());
 			item.applyComponents(DataComponentMap.builder()
 				.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(color))).build());

@@ -1,5 +1,6 @@
 package co.secretonline.agoodsnowman.datagen;
 
+import co.secretonline.agoodsnowman.AGoodSnowman;
 import co.secretonline.agoodsnowman.item.ModItems;
 import co.secretonline.agoodsnowman.mixin.ShapedRecipeBuilderInvoker;
 import net.minecraft.advancements.Advancement;
@@ -45,7 +46,7 @@ public class RecipeDatagen extends RecipeProvider {
 				.define('c', carpetItem)
 				.pattern("c c")
 				.pattern(" c ")
-				.group("mitten")
+				.group(AGoodSnowman.MOD_ID + "_mitten")
 				.unlockedBy(getHasName(carpetItem), has(carpetItem))
 				.save(output, mittenRecipeKey);
 
@@ -63,13 +64,34 @@ public class RecipeDatagen extends RecipeProvider {
 				.pattern("c")
 				.pattern("c")
 				.pattern("c")
-				.group("scarf")
+				.group(AGoodSnowman.MOD_ID + "_scarf")
 				.unlockedBy(getHasName(carpetItem), has(carpetItem))
 				.save(output, scarfRecipeKey);
+
+			Item blackCarpet = Items.CARPET.black();
+			ResourceKey<Recipe<?>> stovepipeHatRecipeKey = ResourceKey.create(
+				Registries.RECIPE,
+				ModItems.STOVEPIPE_HAT_ID.withPath((path) -> path + "_" + color.getSerializedName()));
+			ItemStackTemplate stovepipeHatStack = new ItemStackTemplate(
+				BuiltInRegistries.ITEM.wrapAsHolder(ModItems.STOVEPIPE_HAT_ITEM.get()),
+				1,
+				DataComponentPatch.builder()
+					.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(color)))
+					.build());
+			shaped(RecipeCategory.COMBAT, stovepipeHatStack)
+				.define('b', blackCarpet)
+				.define('c', carpetItem)
+				.pattern("bbb")
+				.pattern("c c")
+				.group(AGoodSnowman.MOD_ID + "_stovepipe_hat")
+				.unlockedBy(getHasName(blackCarpet), has(blackCarpet))
+				.unlockedBy(getHasName(carpetItem), has(carpetItem))
+				.save(output, stovepipeHatRecipeKey);
 		});
 
-		dyedItem(ModItems.SNOWBALL_MITTEN_ITEM.get(), "snowball_mitten_dyed");
-		dyedItem(ModItems.SCARF_ITEM.get(), "scarf_dyed");
+		dyedItem(ModItems.SNOWBALL_MITTEN_ITEM.get(), AGoodSnowman.MOD_ID + "snowball_mitten_dyed");
+		dyedItem(ModItems.SCARF_ITEM.get(), AGoodSnowman.MOD_ID + "scarf_dyed");
+		dyedItem(ModItems.STOVEPIPE_HAT_ITEM.get(), AGoodSnowman.MOD_ID + "stovepipe_hat_dyed");
 	}
 
 

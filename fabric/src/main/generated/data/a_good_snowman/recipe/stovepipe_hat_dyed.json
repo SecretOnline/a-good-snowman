@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "a_good_snowmanstovepipe_hat_dyed",
+  "result": {
+    "id": "a_good_snowman:stovepipe_hat"
+  },
+  "target": "a_good_snowman:stovepipe_hat"
+}

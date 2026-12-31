@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stovepipe_hat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "a_good_snowman:stovepipe_hat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "a_good_snowman:stovepipe_hat_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stovepipe_hat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "a_good_snowman:stovepipe_hat_dyed"
+    ]
+  }
+}
