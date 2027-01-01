@@ -40,6 +40,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -53,6 +54,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 
 public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
@@ -128,7 +130,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
 		}
 
-		SnowmanInteractionHit hit = SnowballHelper.raycastInteractionHit(lowerState, level, lowerPos, player, hitResult);
+		SnowmanInteractionHit hit = raycastInteractionHit(lowerState, level, lowerPos, player, hitResult);
 		if (hit == null) {
 			return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
 		}
@@ -360,5 +362,60 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(NORTH, EAST, SOUTH, WEST, HALF, SNOWY);
+	}
+
+	private static @Nullable SnowmanInteractionHit raycastInteractionHit(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull BlockHitResult hitResult) {
+		BlockPos lowerPos = SnowballHelper.getLowerPos(state, pos);
+
+		if (!(level.getBlockEntity(lowerPos) instanceof SnowmanBlockEntity snowmanBlockEntity)) {
+			return null;
+		}
+
+		Vec3 lookFrom = player.getEyePosition();
+		Vec3 lookDirection = hitResult.getLocation().subtract(lookFrom).normalize();
+		Vec3 lookTo = lookFrom.add(lookDirection.scale(player.blockInteractionRange() + 1));
+
+		SnowmanInteractionHit currentHit = null;
+		double currentDistance = Double.MAX_VALUE;
+		double bottomHeight = 0;
+
+		for (SnowballSize snowballSize : SnowballSize.VALUES_REVERSE) {
+			double size = snowballSize.getSize() / 16.0;
+			Vec3 bottomCentre = Vec3.atBottomCenterOf(lowerPos).add(0, bottomHeight + (size / 2), 0);
+			bottomHeight += size;
+
+			double rotation = snowmanBlockEntity.getRotation(snowballSize);
+			// The negative rotation here seems to make everything work.
+			Vec3 localFrom = lookFrom.subtract(bottomCentre).yRot((float) Math.toRadians(-rotation));
+			Vec3 localTo = lookTo.subtract(bottomCentre).yRot((float) Math.toRadians(-rotation));
+
+			Optional<Vec3> clip = AABB.ofSize(Vec3.ZERO, size, size, size).clip(localFrom, localTo);
+			if (clip.isEmpty()) {
+				continue;
+			}
+
+			Vec3 intersection = clip.get();
+			Vec3 intersectionAbs = new Vec3(Math.abs(intersection.x), Math.abs(intersection.y), Math.abs(intersection.z));
+			double distance = intersection.distanceTo(localFrom);
+			if (distance >= currentDistance) {
+				continue;
+			}
+			currentDistance = distance;
+
+			Direction face;
+			if (intersectionAbs.y >= intersectionAbs.x && intersectionAbs.y >= intersectionAbs.z) {
+				face = intersection.y > 0 ? Direction.UP : Direction.DOWN;
+			} else if (intersectionAbs.x >= intersectionAbs.z) {
+				face = intersection.x > 0 ? Direction.EAST : Direction.WEST;
+			} else {
+				face = intersection.z > 0 ? Direction.SOUTH : Direction.NORTH;
+			}
+
+			Vec3 localDirection = lookDirection.yRot((float) Math.toRadians(-rotation));
+
+			currentHit = new SnowmanInteractionHit(snowballSize, rotation, face, hitResult.getDirection(), intersection, localDirection, lookDirection);
+		}
+
+		return currentHit;
 	}
 }
