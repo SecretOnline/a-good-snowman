@@ -4,7 +4,6 @@ import co.secretonline.agoodsnowman.block.BaseSnowball;
 import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -93,9 +92,9 @@ public class SnowballHelper {
 				face = intersection.z > 0 ? Direction.SOUTH : Direction.NORTH;
 			}
 
-			double localAngle = Math.toDegrees(Math.atan2(intersection.x, intersection.z));
+			Vec3 localDirection = lookDirection.yRot((float) Math.toRadians(-rotation));
 
-			currentHit = new SnowmanInteractionHit(snowballSize, rotation, face, hitResult.getDirection(), intersection, localAngle, Mth.wrapDegrees(localAngle + rotation));
+			currentHit = new SnowmanInteractionHit(snowballSize, rotation, face, hitResult.getDirection(), intersection, localDirection, lookDirection);
 		}
 
 		return currentHit;

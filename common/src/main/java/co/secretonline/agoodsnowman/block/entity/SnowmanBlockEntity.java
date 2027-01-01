@@ -1,8 +1,6 @@
 package co.secretonline.agoodsnowman.block.entity;
 
 import co.secretonline.agoodsnowman.decoration.core.DecorationPlacement;
-import co.secretonline.agoodsnowman.decoration.core.SnowmanDecoration;
-import co.secretonline.agoodsnowman.decoration.core.SnowmanDecorationType;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.helper.SnowmanInteractionHit;
 import co.secretonline.agoodsnowman.item.component.ModComponents;
@@ -28,7 +26,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Optional;
 
 public class SnowmanBlockEntity extends BlockEntity {
 	private static final double DEFAULT_ROTATION = 0;
