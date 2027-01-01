@@ -2,8 +2,12 @@ package co.secretonline.agoodsnowman.item;
 
 import co.secretonline.agoodsnowman.AGoodSnowman;
 import co.secretonline.agoodsnowman.block.ModBlocks;
+import co.secretonline.agoodsnowman.helper.SnowballSize;
+import co.secretonline.agoodsnowman.item.component.ModComponents;
+import co.secretonline.agoodsnowman.item.component.SnowballsComponent;
 import co.secretonline.agoodsnowman.platform.ServerServiceLoader;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,24 +43,31 @@ public class ModCreativeModeTabs {
 
 	public static void addItems(Consumer<ItemStack> consumer) {
 		consumer.accept(new ItemStack(ModBlocks.PARTIAL_SNOW_LAYER_ITEM.get()));
-		consumer.accept(new ItemStack(ModBlocks.SNOWBALL_ITEM.get())); // TODO: each size
+
+		for (SnowballSize snowballSize : SnowballSize.values()) {
+			ItemStack item = new ItemStack(ModBlocks.SNOWBALL_ITEM.get());
+			item.applyComponents(DataComponentPatch.builder()
+				.set(ModComponents.SNOWBALLS.get(), SnowballsComponent.ofSize(snowballSize)).build());
+			consumer.accept(item);
+		}
+
 		consumer.accept(new ItemStack(ModBlocks.SNOWMAN_ITEM.get()));
 
 		ColorCollection.VALUES.forEach(color -> {
 			ItemStack item = new ItemStack(ModItems.SNOWBALL_MITTEN_ITEM.get());
-			item.applyComponents(DataComponentMap.builder()
+			item.applyComponents(DataComponentPatch.builder()
 				.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(color))).build());
 			consumer.accept(item);
 		});
 		ColorCollection.VALUES.forEach(color -> {
 			ItemStack item = new ItemStack(ModItems.STOVEPIPE_HAT_ITEM.get());
-			item.applyComponents(DataComponentMap.builder()
+			item.applyComponents(DataComponentPatch.builder()
 				.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(color))).build());
 			consumer.accept(item);
 		});
 		ColorCollection.VALUES.forEach(color -> {
 			ItemStack item = new ItemStack(ModItems.SCARF_ITEM.get());
-			item.applyComponents(DataComponentMap.builder()
+			item.applyComponents(DataComponentPatch.builder()
 				.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(color))).build());
 			consumer.accept(item);
 		});

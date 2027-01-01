@@ -7,7 +7,12 @@ import co.secretonline.agoodsnowman.decoration.ModDecorations;
 import co.secretonline.agoodsnowman.decoration.SimpleSnowmanDecorationType;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
+import co.secretonline.agoodsnowman.item.component.ModComponents;
+import co.secretonline.agoodsnowman.item.component.PartialSnowComponent;
+import co.secretonline.agoodsnowman.item.component.SnowballsComponent;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
+import co.secretonline.agoodsnowman.renderer.item.PartialSnowProperty;
+import co.secretonline.agoodsnowman.renderer.item.SnowballsProperty;
 import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.data.models.ItemModelOutput;
 import net.minecraft.client.data.models.MultiVariant;
@@ -18,6 +23,8 @@ import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.multipart.CombinedCondition;
 import net.minecraft.client.renderer.block.dispatch.multipart.Condition;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.SelectItemModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -28,7 +35,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -103,12 +112,13 @@ public class ModelDatagen {
 
 
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block) {
-		return createPartialSnowLayerGenerator(block, (Condition)null);
+		return createPartialSnowLayerGenerator(block, (Condition) null);
 	}
 
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block, @Nullable ConditionBuilder conditionBuilder) {
 		return createPartialSnowLayerGenerator(block, conditionBuilder != null ? conditionBuilder.build() : null);
 	}
+
 	private static MultiPartGenerator createPartialSnowLayerGenerator(Block block, @Nullable Condition condition) {
 		MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
 		BiConsumer<ConditionBuilder, String> with = (innerConditionBuilder, id) -> {
@@ -207,8 +217,9 @@ public class ModelDatagen {
 
 		simpleTintedItem(ModItems.STOVEPIPE_HAT_ITEM.get(), CommonColors.TEXTURE_TINT_COLORS.red(), itemModelOutput);
 
-		simpleBlock(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get(), itemModelOutput);
-		simpleBlock(ModBlocks.SNOWBALL_BLOCK.get(), itemModelOutput);
+		partialSnowItem(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get(), itemModelOutput);
+		snowballBlockItem(ModBlocks.SNOWBALL_BLOCK.get(), itemModelOutput);
+		snowmanBlockItem(ModBlocks.SNOWMAN_BLOCK.get(), itemModelOutput);
 	}
 
 	private static void tintedItem(Item item, int defaultColor, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> modelOutput) {
@@ -236,6 +247,123 @@ public class ModelDatagen {
 	private static void simpleTintedItem(Item item, int defaultColor, ItemModelOutput itemModelOutput) {
 		Identifier model = ModelLocationUtils.getModelLocation(item);
 		itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, new Dye(defaultColor)));
+	}
+
+	private static void partialSnowItem(Block block, ItemModelOutput itemModelOutput) {
+		itemModelOutput.accept(block.asItem(), partialSnowSelect());
+	}
+
+	private static void snowballBlockItem(Block block, ItemModelOutput itemModelOutput) {
+		itemModelOutput.accept(block.asItem(), ItemModelUtils.composite(
+			conditionalPartialSnowSelect(),
+			ItemModelUtils.conditional(
+				ItemModelUtils.hasComponent(ModComponents.SNOWBALLS.get()),
+				snowballsSelect(),
+				ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(block, "_small"))
+			)));
+	}
+
+	private static void snowmanBlockItem(Block block, ItemModelOutput itemModelOutput) {
+		Block snowballBlock = ModBlocks.SNOWBALL_BLOCK.get();
+
+		itemModelOutput.accept(block.asItem(), ItemModelUtils.composite(
+			conditionalPartialSnowSelect(),
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock, "_small_on_medium_large")),
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock, "_medium_on_large")),
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock, "_large"))
+		));
+	}
+
+	private static ItemModel.Unbaked conditionalPartialSnowSelect() {
+		return ItemModelUtils.conditional(
+			ItemModelUtils.hasComponent(ModComponents.PARTIAL_SNOW.get()),
+			partialSnowSelect(),
+			ItemModelUtils.composite()
+		);
+	}
+
+	private static ItemModel.Unbaked partialSnowSelect() {
+		Block partialSnowBlock = ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get();
+		List<SelectItemModel.SwitchCase<PartialSnowComponent>> cases = new ArrayList<>();
+
+		falseTrue(north -> falseTrue(east -> falseTrue(south -> falseTrue(west -> {
+			List<ItemModel.Unbaked> parts = new ArrayList<>();
+			if (north) {
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_side_n")));
+			}
+			if (east) {
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_side_e")));
+			}
+			if (south) {
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_side_s")));
+			}
+			if (west) {
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_side_w")));
+			}
+
+			cases.add(ItemModelUtils.when(
+				new PartialSnowComponent(north, east, south, west),
+				ItemModelUtils.composite(parts.toArray(ItemModel.Unbaked[]::new))));
+		}))));
+
+		return ItemModelUtils.composite(
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_corner_ne")),
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_corner_nw")),
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_corner_se")),
+			ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock, "_corner_sw")),
+			ItemModelUtils.select(
+				new PartialSnowProperty(),
+				ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(partialSnowBlock)),
+				cases
+			));
+	}
+
+	private static ItemModel.Unbaked snowballsSelect() {
+		Block snowballBlock = ModBlocks.SNOWBALL_BLOCK.get();
+		List<SelectItemModel.SwitchCase<SnowballsComponent>> cases = new ArrayList<>();
+
+		falseTrue(large -> falseTrue(medium -> falseTrue(small -> {
+			List<ItemModel.Unbaked> parts = new ArrayList<>();
+			if (small) {
+				String suffix = "_small";
+				if (large) {
+					if (medium) {
+						suffix += "_on_medium_large";
+					} else {
+						suffix += "_on_large";
+					}
+				} else if (medium) {
+					suffix += "_on_medium";
+				}
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock, suffix)));
+			}
+			if (medium) {
+				String suffix = "_medium";
+				if (large) {
+					suffix += "_on_large";
+				}
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock, suffix)));
+			}
+			if (large) {
+				parts.add(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock, "_large")));
+			}
+
+			cases.add(ItemModelUtils.when(
+				new SnowballsComponent(small, medium, large),
+				ItemModelUtils.composite(parts.toArray(ItemModel.Unbaked[]::new))));
+		})));
+
+		return ItemModelUtils.composite(
+			ItemModelUtils.select(
+				new SnowballsProperty(),
+				ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(snowballBlock)),
+				cases
+			));
+	}
+
+	private static void falseTrue(Consumer<Boolean> consumer) {
+		consumer.accept(false);
+		consumer.accept(true);
 	}
 
 	private static final ModelTemplate DECORATION_BIT = new ModelTemplate(

@@ -9,7 +9,6 @@ import co.secretonline.agoodsnowman.item.component.ModComponents;
 import co.secretonline.agoodsnowman.platform.NeoForgeServerRegistryHelper;
 import co.secretonline.agoodsnowman.platform.ServerServiceLoader;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;

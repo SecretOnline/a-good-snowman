@@ -4,6 +4,7 @@ import co.secretonline.agoodsnowman.helper.SnowmanDecorationModelHelper;
 import co.secretonline.agoodsnowman.platform.ClientServiceLoader;
 import co.secretonline.agoodsnowman.platform.NeoForgeClientRegistryHelper;
 import co.secretonline.agoodsnowman.renderer.blockentity.ModBlockEntityRenderers;
+import co.secretonline.agoodsnowman.renderer.item.ModSelectItemModelProperties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -22,6 +23,7 @@ public class NeoForgeAGoodSnowmanClient {
 
 	public NeoForgeAGoodSnowmanClient(IEventBus modBus) {
 		ModBlockEntityRenderers.initialize();
+		ModSelectItemModelProperties.initialize();
 
 		if (ClientServiceLoader.REGISTRY instanceof NeoForgeClientRegistryHelper neoForgeRegistryHelper) {
 			neoForgeRegistryHelper.registerToBus(modBus);

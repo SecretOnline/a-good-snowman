@@ -3,6 +3,7 @@ package co.secretonline.agoodsnowman.item.component;
 import co.secretonline.agoodsnowman.AGoodSnowman;
 import co.secretonline.agoodsnowman.platform.ServerServiceLoader;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.function.Supplier;

@@ -66,10 +66,10 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			.setValue(SOUTH, true)
 			.setValue(WEST, true)
 			.setValue(HALF, DoubleBlockHalf.LOWER)
-			.setValue(SNOWY, true)
-			.setValue(SNOWBALL_SMALL, true)
-			.setValue(SNOWBALL_MEDIUM, true)
-			.setValue(SNOWBALL_LARGE, true));
+			.setValue(SNOWY, false)
+			.setValue(SNOWBALL_SMALL, false)
+			.setValue(SNOWBALL_MEDIUM, false)
+			.setValue(SNOWBALL_LARGE, false));
 	}
 
 	protected Function<BlockState, VoxelShape> makeShapes(Property<?>... ignoredProperties) {
@@ -376,6 +376,8 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 	public BlockState getStateForPlacement(final BlockPlaceContext context) {
 		BlockPos pos = context.getClickedPos();
 		Level level = context.getLevel();
+		BlockState currentState = level.getBlockState(pos);
+
 		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
 			BlockState newState = this.defaultBlockState()
 				.setValue(HALF, DoubleBlockHalf.LOWER)
@@ -389,6 +391,17 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			}
 			if (item.has(ModComponents.SNOWBALLS.get())) {
 				newState = Objects.requireNonNull(item.get(ModComponents.SNOWBALLS.get())).applyToBlockState(newState);
+			}
+
+			if (currentState.is(Blocks.SNOW)) {
+				newState = newState.setValue(SNOWY, true);
+			} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
+				newState = newState
+					.setValue(SNOWY, true)
+					.setValue(NORTH, currentState.getValue(NORTH))
+					.setValue(EAST, currentState.getValue(EAST))
+					.setValue(SOUTH, currentState.getValue(SOUTH))
+					.setValue(WEST, currentState.getValue(WEST));
 			}
 
 			return newState;

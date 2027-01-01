@@ -15,5 +15,6 @@
         "down": { "uv": [4, 4, 12, 12], "texture": "#texture" }
       }
     }
-  ]
+  ],
+  "parent": "block/block"
 }

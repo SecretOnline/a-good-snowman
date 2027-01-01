@@ -72,7 +72,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			.setValue(SOUTH, true)
 			.setValue(WEST, true)
 			.setValue(HALF, DoubleBlockHalf.LOWER)
-			.setValue(SNOWY, true));
+			.setValue(SNOWY, false));
 	}
 
 	protected Function<BlockState, VoxelShape> makeShapes(Property<?>... ignoredProperties) {
@@ -296,6 +296,8 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 	public BlockState getStateForPlacement(final BlockPlaceContext context) {
 		BlockPos pos = context.getClickedPos();
 		Level level = context.getLevel();
+		BlockState currentState = level.getBlockState(pos);
+
 		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
 			BlockState newState = this.defaultBlockState()
 				.setValue(HALF, DoubleBlockHalf.LOWER)
@@ -306,6 +308,17 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 				newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
 					.applyToBlockState(newState)
 					.setValue(SNOWY, true);
+			}
+
+			if (currentState.is(Blocks.SNOW)) {
+				newState = newState.setValue(SNOWY, true);
+			} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
+				newState = newState
+					.setValue(SNOWY, true)
+					.setValue(NORTH, currentState.getValue(NORTH))
+					.setValue(EAST, currentState.getValue(EAST))
+					.setValue(SOUTH, currentState.getValue(SOUTH))
+					.setValue(WEST, currentState.getValue(WEST));
 			}
 
 			return newState;

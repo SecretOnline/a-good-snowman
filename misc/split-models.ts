@@ -85,7 +85,10 @@ await mkdir(ITEM_OUTPUT_DIR, { recursive: true });
 await mkdir(DECORATION_OUTPUT_DIR, { recursive: true });
 await mkdir(WEARABLE_OUTPUT_DIR, { recursive: true });
 
-async function writeBlockModelParts(parts: string[]) {
+async function writeBlockModelParts(
+  parts: string[],
+  overrides?: Partial<SimpleModel>,
+) {
   for (const part of parts) {
     const element = baseBlockModel.elements.find(
       (element) => element.name === part,
@@ -98,6 +101,7 @@ async function writeBlockModelParts(parts: string[]) {
     const newModel: SimpleModel = {
       textures: baseBlockModel.textures,
       elements: [element],
+      ...overrides,
     };
 
     console.log(`Writing block model ${filename}`);
@@ -165,7 +169,7 @@ async function writeItemModelCombined(
     elements: baseBlockModel.elements.filter((element) =>
       partsSet.has(element.name),
     ),
-    ...(overrides ?? {}),
+    ...overrides,
   };
 
   console.log(`Writing item model ${filename}`);
@@ -194,8 +198,12 @@ async function writeHatModelParts(collections: Record<string, string[]>) {
   }
 }
 
-await writeBlockModelParts(PARTIAL_SNOW_LAYER_PARTS);
-await writeBlockModelParts(SNOWBALL_PARTS);
+await writeBlockModelParts(PARTIAL_SNOW_LAYER_PARTS, {
+  parent: "block/thin_block",
+});
+await writeBlockModelParts(SNOWBALL_PARTS, {
+  parent: "block/block",
+});
 await writeItemModelCombined("partial_snow_layer", PARTIAL_SNOW_LAYER_PARTS, {
   parent: "block/thin_block",
 });

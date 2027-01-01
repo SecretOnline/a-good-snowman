@@ -30,6 +30,13 @@ public record SnowballsComponent(boolean small, boolean medium, boolean large) {
 			state.getValue(BaseSnowball.SNOWBALL_LARGE));
 	}
 
+	public static SnowballsComponent ofSize(SnowballSize size) {
+		return new SnowballsComponent(
+			size == SnowballSize.SMALL,
+			size == SnowballSize.MEDIUM,
+			size == SnowballSize.LARGE);
+	}
+
 	public static Codec<SnowballsComponent> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("small").forGetter(SnowballsComponent::small),
 			Codec.BOOL.fieldOf("medium").forGetter(SnowballsComponent::medium),

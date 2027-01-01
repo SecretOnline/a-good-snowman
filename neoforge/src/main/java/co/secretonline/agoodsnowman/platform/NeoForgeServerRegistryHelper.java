@@ -5,6 +5,7 @@ import co.secretonline.agoodsnowman.decoration.core.SnowmanDecorationType;
 import co.secretonline.agoodsnowman.registries.ModRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;

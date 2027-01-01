@@ -1,6 +1,549 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "a_good_snowman:block/snowball"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "component": "a_good_snowman:partial_snow",
+        "on_false": {
+          "type": "minecraft:composite",
+          "models": []
+        },
+        "on_true": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "a_good_snowman:block/partial_snow_layer_corner_ne"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "a_good_snowman:block/partial_snow_layer_corner_nw"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "a_good_snowman:block/partial_snow_layer_corner_se"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "a_good_snowman:block/partial_snow_layer_corner_sw"
+            },
+            {
+              "type": "minecraft:select",
+              "cases": [
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": []
+                  },
+                  "when": {
+                    "east": false,
+                    "north": false,
+                    "south": false,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": false,
+                    "south": false,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": false,
+                    "south": true,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": false,
+                    "south": true,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": false,
+                    "south": false,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": false,
+                    "south": false,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": false,
+                    "south": true,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": false,
+                    "south": true,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": true,
+                    "south": false,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": true,
+                    "south": false,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": true,
+                    "south": true,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": false,
+                    "north": true,
+                    "south": true,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": true,
+                    "south": false,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": true,
+                    "south": false,
+                    "west": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": true,
+                    "south": true,
+                    "west": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_n"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_e"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_s"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/partial_snow_layer_side_w"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "east": true,
+                    "north": true,
+                    "south": true,
+                    "west": true
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "a_good_snowman:block/partial_snow_layer"
+              },
+              "property": "a_good_snowman:partial_snow"
+            }
+          ]
+        },
+        "property": "minecraft:has_component"
+      },
+      {
+        "type": "minecraft:condition",
+        "component": "a_good_snowman:snowballs",
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "a_good_snowman:block/snowball_small"
+        },
+        "on_true": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:select",
+              "cases": [
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": []
+                  },
+                  "when": {
+                    "large": false,
+                    "medium": false,
+                    "small": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_small"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": false,
+                    "medium": false,
+                    "small": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_medium"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": false,
+                    "medium": true,
+                    "small": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_small_on_medium"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_medium"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": false,
+                    "medium": true,
+                    "small": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_large"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": true,
+                    "medium": false,
+                    "small": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_small_on_large"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_large"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": true,
+                    "medium": false,
+                    "small": true
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_medium_on_large"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_large"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": true,
+                    "medium": true,
+                    "small": false
+                  }
+                },
+                {
+                  "model": {
+                    "type": "minecraft:composite",
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_small_on_medium_large"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_medium_on_large"
+                      },
+                      {
+                        "type": "minecraft:model",
+                        "model": "a_good_snowman:block/snowball_large"
+                      }
+                    ]
+                  },
+                  "when": {
+                    "large": true,
+                    "medium": true,
+                    "small": true
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "a_good_snowman:block/snowball"
+              },
+              "property": "a_good_snowman:snowballs"
+            }
+          ]
+        },
+        "property": "minecraft:has_component"
+      }
+    ]
   }
 }
