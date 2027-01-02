@@ -71,12 +71,7 @@ public class SnowmanBlockEntityRenderer
 	private static EnumMap<SnowballSize, BlockState> generateSingleBallBlockStates() {
 		EnumMap<SnowballSize, BlockState> map = new EnumMap<>(SnowballSize.class);
 
-		BlockState defaultState = ModBlocks.SNOWBALL_BLOCK.get().defaultBlockState()
-			.setValue(BaseSnowball.HALF, DoubleBlockHalf.LOWER)
-			.setValue(BaseSnowball.SNOWY, false)
-			.setValue(BaseSnowball.SNOWBALL_SMALL, false)
-			.setValue(BaseSnowball.SNOWBALL_MEDIUM, false)
-			.setValue(BaseSnowball.SNOWBALL_LARGE, false);
+		BlockState defaultState = ModBlocks.SNOWBALL_BLOCK.get().defaultBlockState();
 
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			map.put(snowballSize, defaultState.setValue(snowballSize.getProperty(), true));

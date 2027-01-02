@@ -73,10 +73,10 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 	protected SnowmanBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any()
-			.setValue(NORTH, true)
-			.setValue(EAST, true)
-			.setValue(SOUTH, true)
-			.setValue(WEST, true)
+			.setValue(NORTH, false)
+			.setValue(EAST, false)
+			.setValue(SOUTH, false)
+			.setValue(WEST, false)
 			.setValue(HALF, DoubleBlockHalf.LOWER)
 			.setValue(SNOWY, false));
 	}
@@ -309,9 +309,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		BlockState currentState = level.getBlockState(pos);
 
 		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
-			BlockState newState = this.defaultBlockState()
-				.setValue(HALF, DoubleBlockHalf.LOWER)
-				.setValue(SNOWY, false);
+			BlockState newState = defaultBlockState();
 
 			ItemStack item = context.getItemInHand();
 			if (item.has(ModComponents.PARTIAL_SNOW.get())) {
@@ -320,16 +318,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 					.setValue(SNOWY, true);
 			}
 
-			if (currentState.is(Blocks.SNOW)) {
-				newState = newState.setValue(SNOWY, true);
-			} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
-				newState = newState
-					.setValue(SNOWY, true)
-					.setValue(NORTH, currentState.getValue(NORTH))
-					.setValue(EAST, currentState.getValue(EAST))
-					.setValue(SOUTH, currentState.getValue(SOUTH))
-					.setValue(WEST, currentState.getValue(WEST));
-			}
+			newState = SnowballHelper.addPartialSnowProperties(newState, currentState);
 
 			return newState;
 		} else {

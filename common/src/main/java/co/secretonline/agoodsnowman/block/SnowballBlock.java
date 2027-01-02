@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -64,10 +65,10 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 	public SnowballBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any()
-			.setValue(NORTH, true)
-			.setValue(EAST, true)
-			.setValue(SOUTH, true)
-			.setValue(WEST, true)
+			.setValue(NORTH, false)
+			.setValue(EAST, false)
+			.setValue(SOUTH, false)
+			.setValue(WEST, false)
 			.setValue(HALF, DoubleBlockHalf.LOWER)
 			.setValue(SNOWY, false)
 			.setValue(SNOWBALL_SMALL, false)
@@ -172,12 +173,9 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			.setValue(PROPERTY_BY_DIRECTION.get(pushDirection), false);
 		if (BaseSnowball.getNumberOfSnowballs(newLowerState) == 0) {
 			if (newLowerState.getValue(SNOWY)) {
-				newLowerState = ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get()
-					.defaultBlockState()
-					.setValue(NORTH, newLowerState.getValue(NORTH))
-					.setValue(EAST, newLowerState.getValue(EAST))
-					.setValue(SOUTH, newLowerState.getValue(SOUTH))
-					.setValue(WEST, newLowerState.getValue(WEST));
+				newLowerState = SnowballHelper.addPartialSnowProperties(
+					ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get().defaultBlockState(),
+					newLowerState);
 			} else {
 				newLowerState = Blocks.AIR.defaultBlockState();
 			}
@@ -185,35 +183,15 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 
 		BlockState newDestinationState;
 		if (destinationState.canBeReplaced()) {
-			// In order for snow to be replaced, it must be a single layer.
-			newDestinationState = defaultBlockState()
-				.setValue(NORTH, false)
-				.setValue(EAST, false)
-				.setValue(SOUTH, false)
-				.setValue(WEST, false)
-				.setValue(HALF, DoubleBlockHalf.LOWER)
-				.setValue(SNOWY, false)
-				.setValue(SNOWBALL_SMALL, false)
-				.setValue(SNOWBALL_MEDIUM, false)
-				.setValue(SNOWBALL_LARGE, false);
+			newDestinationState = SnowballHelper.addPartialSnowProperties(defaultBlockState(), destinationState);
 
-			if (destinationState.getBlock() == Blocks.SNOW) {
+			// If pushing onto a snow layer, increase the size.
+			if (destinationState.is(Blocks.SNOW)) {
+				if (destinationState.getValue(SnowLayerBlock.LAYERS) > 1) {
+					return InteractionResult.PASS;
+				}
+
 				sizeToAdd = sizeToRemove.next();
-				newDestinationState = newDestinationState
-					.setValue(NORTH, true)
-					.setValue(EAST, true)
-					.setValue(SOUTH, true)
-					.setValue(WEST, true)
-					.setValue(SNOWY, true);
-			}
-
-			if (destinationState.getBlock() == ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get()) {
-				newDestinationState = newDestinationState
-					.setValue(NORTH, destinationState.getValue(NORTH))
-					.setValue(EAST, destinationState.getValue(EAST))
-					.setValue(SOUTH, destinationState.getValue(SOUTH))
-					.setValue(WEST, destinationState.getValue(WEST))
-					.setValue(SNOWY, true);
 			}
 
 			// Override new properties based on the push.
@@ -349,21 +327,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 				&& !FallingBlock.isFree(level.getBlockState(pos.below()))
 				&& fallingState.canSurvive(level, pos);
 
-			if (currentState.is(Blocks.SNOW)) {
-				fallingState = fallingState
-					.setValue(NORTH, true)
-					.setValue(EAST, true)
-					.setValue(SOUTH, true)
-					.setValue(WEST, true)
-					.setValue(SNOWY, true);
-			} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
-				fallingState = fallingState
-					.setValue(NORTH, currentState.getValue(NORTH))
-					.setValue(EAST, currentState.getValue(EAST))
-					.setValue(SOUTH, currentState.getValue(SOUTH))
-					.setValue(WEST, currentState.getValue(WEST))
-					.setValue(SNOWY, true);
-			}
+			fallingState = SnowballHelper.addPartialSnowProperties(fallingState, currentState);
 
 			return canLand && level.setBlockAndUpdate(pos, fallingState);
 		}
@@ -479,9 +443,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			return SnowballHelper.stackSnowballs(currentState, addedComponent);
 		}
 
-		BlockState newState = this.defaultBlockState()
-			.setValue(HALF, DoubleBlockHalf.LOWER)
-			.setValue(SNOWY, false);
+		BlockState newState = defaultBlockState();
 
 		if (item.has(ModComponents.PARTIAL_SNOW.get())) {
 			newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
@@ -492,16 +454,8 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			newState = Objects.requireNonNull(item.get(ModComponents.SNOWBALLS.get())).applyToBlockState(newState);
 		}
 
-		if (currentState.is(Blocks.SNOW)) {
-			newState = newState.setValue(SNOWY, true);
-		} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
-			newState = newState
-				.setValue(SNOWY, true)
-				.setValue(NORTH, currentState.getValue(NORTH))
-				.setValue(EAST, currentState.getValue(EAST))
-				.setValue(SOUTH, currentState.getValue(SOUTH))
-				.setValue(WEST, currentState.getValue(WEST));
-		}
+		newState = SnowballHelper.addPartialSnowProperties(newState, currentState);
+
 
 		int numSnowballsInNewState = BaseSnowball.getNumberOfSnowballs(newState);
 		if (numSnowballsInNewState == 0 || (numSnowballsInNewState > 1 && !hasRoomAbove)) {

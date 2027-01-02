@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +46,36 @@ public class SnowballHelper {
 		return shape;
 	}
 
+	public static BlockState addPartialSnowProperties(BlockState currentState, BlockState previousState) {
+		if (previousState.is(Blocks.SNOW)) {
+			return currentState
+				.setValue(BasePartialSnow.NORTH, true)
+				.setValue(BasePartialSnow.EAST, true)
+				.setValue(BasePartialSnow.SOUTH, true)
+				.setValue(BasePartialSnow.WEST, true)
+				.trySetValue(BaseSnowball.SNOWY, true);
+		}
+		if (previousState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
+			return currentState
+				.setValue(BasePartialSnow.NORTH, previousState.getValue(BasePartialSnow.NORTH))
+				.setValue(BasePartialSnow.EAST, previousState.getValue(BasePartialSnow.EAST))
+				.setValue(BasePartialSnow.SOUTH, previousState.getValue(BasePartialSnow.SOUTH))
+				.setValue(BasePartialSnow.WEST, previousState.getValue(BasePartialSnow.WEST))
+				.trySetValue(BaseSnowball.SNOWY, true);
+		}
+		if (previousState.is(ModBlocks.SNOWBALL_BLOCK.get()) ||
+			previousState.is(ModBlocks.SNOWMAN_BLOCK.get())) {
+			return currentState
+				.setValue(BasePartialSnow.NORTH, previousState.getValue(BasePartialSnow.NORTH))
+				.setValue(BasePartialSnow.EAST, previousState.getValue(BasePartialSnow.EAST))
+				.setValue(BasePartialSnow.SOUTH, previousState.getValue(BasePartialSnow.SOUTH))
+				.setValue(BasePartialSnow.WEST, previousState.getValue(BasePartialSnow.WEST))
+				.trySetValue(BaseSnowball.SNOWY, previousState.getOptionalValue(BaseSnowball.SNOWY).orElse(false));
+		}
+
+		return currentState;
+	}
+
 	public static @Nullable BlockState stackSnowballs(BlockState currentState, SnowballsComponent added) {
 		if (!currentState.is(ModBlocks.SNOWBALL_BLOCK.get())) {
 			return null;
@@ -62,13 +93,7 @@ public class SnowballHelper {
 
 		BlockState newState = added.applyToBlockState(currentState, true);
 		if (SnowballsComponent.fromBlockState(newState).isFull()) {
-			newState = ModBlocks.SNOWMAN_BLOCK.get().defaultBlockState()
-				.setValue(BasePartialSnow.NORTH, newState.getValue(BasePartialSnow.NORTH))
-				.setValue(BasePartialSnow.EAST, newState.getValue(BasePartialSnow.EAST))
-				.setValue(BasePartialSnow.SOUTH, newState.getValue(BasePartialSnow.SOUTH))
-				.setValue(BasePartialSnow.WEST, newState.getValue(BasePartialSnow.WEST))
-				.setValue(BaseSnowball.HALF, DoubleBlockHalf.LOWER)
-				.setValue(BaseSnowball.SNOWY, newState.getValue(BaseSnowball.SNOWY));
+			newState = addPartialSnowProperties(ModBlocks.SNOWMAN_BLOCK.get().defaultBlockState(), newState);
 		}
 
 		return newState;
