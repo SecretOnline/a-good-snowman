@@ -33,7 +33,7 @@ public class ModItems {
 	public static final Supplier<Item> SCARF_ITEM = ServerServiceLoader.REGISTRY.register(
 		BuiltInRegistries.ITEM,
 		SCARF_ID,
-		() -> new SnowballMittenItem(
+		() -> new Item(
 			new Item.Properties()
 				.setId(SCARF_KEY)
 				.stacksTo(1)
@@ -45,7 +45,7 @@ public class ModItems {
 	public static final Supplier<Item> STOVEPIPE_HAT_ITEM = ServerServiceLoader.REGISTRY.register(
 		BuiltInRegistries.ITEM,
 		STOVEPIPE_HAT_ID,
-		() -> new SnowballMittenItem(
+		() -> new Item(
 			new Item.Properties()
 				.setId(STOVEPIPE_HAT_KEY)
 				.stacksTo(1)
