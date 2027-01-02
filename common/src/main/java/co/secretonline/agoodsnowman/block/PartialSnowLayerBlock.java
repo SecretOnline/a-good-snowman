@@ -14,6 +14,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -136,6 +137,9 @@ public class PartialSnowLayerBlock extends Block implements BasePartialSnow {
 			dropResources(state, level, pos);
 			level.removeBlock(pos, false);
 			level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(state));
+		} else if (level.precipitationAt(pos) == Biome.Precipitation.SNOW) {
+			level.setBlock(pos, Blocks.SNOW.defaultBlockState(), Block.UPDATE_ALL);
+			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
 		}
 	}
 

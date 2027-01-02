@@ -14,6 +14,7 @@ import co.secretonline.agoodsnowman.registries.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -28,7 +29,9 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -352,6 +355,32 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 	@Override
 	public void setPlacedBy(final @NonNull Level level, final @NonNull BlockPos pos, final @NonNull BlockState state, final LivingEntity by, final @NonNull ItemStack itemStack) {
 		level.setBlockAndUpdate(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER));
+	}
+
+	@Override
+	protected void randomTick(final @NonNull BlockState state, final @NonNull ServerLevel level, final @NonNull BlockPos pos, final @NonNull RandomSource random) {
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+			return;
+		}
+
+		if (level.getBrightness(LightLayer.BLOCK, pos) > 11 && state.getValue(SNOWY)) {
+			level.setBlock(
+				pos,
+				state.setValue(SNOWY, false),
+				Block.UPDATE_ALL);
+			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+		} else if (level.precipitationAt(pos.above()) == Biome.Precipitation.SNOW && ! state.getValue(SNOWY)) {
+			level.setBlock(
+				pos,
+				state
+					.setValue(NORTH, true)
+					.setValue(EAST, true)
+					.setValue(SOUTH, true)
+					.setValue(WEST, true)
+					.setValue(SNOWY, true),
+				Block.UPDATE_ALL);
+			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+		}
 	}
 
 	@Override
