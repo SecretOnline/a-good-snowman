@@ -479,35 +479,36 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			return SnowballHelper.stackSnowballs(currentState, addedComponent);
 		}
 
-		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
-			BlockState newState = this.defaultBlockState()
-				.setValue(HALF, DoubleBlockHalf.LOWER)
-				.setValue(SNOWY, false);
+		BlockState newState = this.defaultBlockState()
+			.setValue(HALF, DoubleBlockHalf.LOWER)
+			.setValue(SNOWY, false);
 
-			if (item.has(ModComponents.PARTIAL_SNOW.get())) {
-				newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
-					.applyToBlockState(newState)
-					.setValue(SNOWY, true);
-			}
-			if (item.has(ModComponents.SNOWBALLS.get())) {
-				newState = Objects.requireNonNull(item.get(ModComponents.SNOWBALLS.get())).applyToBlockState(newState);
-			}
+		if (item.has(ModComponents.PARTIAL_SNOW.get())) {
+			newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
+				.applyToBlockState(newState)
+				.setValue(SNOWY, true);
+		}
+		if (item.has(ModComponents.SNOWBALLS.get())) {
+			newState = Objects.requireNonNull(item.get(ModComponents.SNOWBALLS.get())).applyToBlockState(newState);
+		}
 
-			if (currentState.is(Blocks.SNOW)) {
-				newState = newState.setValue(SNOWY, true);
-			} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
-				newState = newState
-					.setValue(SNOWY, true)
-					.setValue(NORTH, currentState.getValue(NORTH))
-					.setValue(EAST, currentState.getValue(EAST))
-					.setValue(SOUTH, currentState.getValue(SOUTH))
-					.setValue(WEST, currentState.getValue(WEST));
-			}
+		if (currentState.is(Blocks.SNOW)) {
+			newState = newState.setValue(SNOWY, true);
+		} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
+			newState = newState
+				.setValue(SNOWY, true)
+				.setValue(NORTH, currentState.getValue(NORTH))
+				.setValue(EAST, currentState.getValue(EAST))
+				.setValue(SOUTH, currentState.getValue(SOUTH))
+				.setValue(WEST, currentState.getValue(WEST));
+		}
 
-			return BaseSnowball.getNumberOfSnowballs(newState) == 0 ? null : newState;
-		} else {
+		int numSnowballsInNewState = BaseSnowball.getNumberOfSnowballs(newState);
+		if (numSnowballsInNewState == 0 || (numSnowballsInNewState > 1 && !hasRoomAbove)) {
 			return null;
 		}
+
+		return newState;
 	}
 
 	@Override

@@ -119,9 +119,15 @@ public class SnowmanBlockEntity extends BlockEntity {
 		components.set(
 			ModComponents.SNOWMAN_CONTENTS.get(),
 			new SnowmanContentsComponent(
-				this.snowballRotations,
+				cloneRotations(this.snowballRotations),
 				cloneItems(this.snowballItems),
 				cloneDecorations(this.decorations)));
+	}
+
+	private static EnumMap<SnowballSize, Double> cloneRotations(EnumMap<SnowballSize, Double> original) {
+		EnumMap<SnowballSize, Double> newMap = original.clone();
+		newMap.putAll(original);
+		return newMap;
 	}
 
 	private static EnumMap<SnowballSize, ItemStack> cloneItems(EnumMap<SnowballSize, ItemStack> original) {

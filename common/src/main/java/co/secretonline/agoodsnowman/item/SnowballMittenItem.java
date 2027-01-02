@@ -28,6 +28,10 @@ public class SnowballMittenItem extends Item {
 		BlockState prevBockState = level.getBlockState(pos);
 
 		if (prevBockState.is(Blocks.SNOW) && prevBockState.getValue(SnowLayerBlock.LAYERS) == 1) {
+			if (context.getLevel().isClientSide()) {
+				return InteractionResult.SUCCESS;
+			}
+
 			BlockState newBlockState = ModBlocks.SNOWBALL_BLOCK.get()
 				.defaultBlockState()
 				.setValue(SnowballBlock.NORTH, true)
@@ -42,14 +46,14 @@ public class SnowballMittenItem extends Item {
 
 			level.setBlockAndUpdate(pos, newBlockState);
 
-			if (context.getPlayer() != null) {
-				SoundEvents.SNOW.placeSound()
-					.ifPresent(sound -> level.playSound(context.getPlayer(), pos, sound,
-						SoundSource.BLOCKS, 1.0F, 1.0F));
-			}
+			SoundEvents.SNOW.placeSound()
+				.ifPresent(sound -> level.playSound(null, pos, sound,
+					SoundSource.BLOCKS, 1.0F, 1.0F));
 
 			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(context.getPlayer(),
 				newBlockState));
+
+			return InteractionResult.SUCCESS_SERVER;
 		}
 
 

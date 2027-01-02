@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -195,7 +196,9 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		if (itemStack.isEmpty()) {
 			DecorationPlacement placement = snowmanBlockEntity.getDecorationForHit(hit);
 			if (placement != null) {
-				player.addItem(placement.decoration().getDrop());
+				if (!level.isClientSide()) {
+					player.getInventory().placeItemBackInInventory(placement.decoration().getDrop(), Prediction.PREDICTED);
+				}
 				snowmanBlockEntity.removeDecoration(placement);
 
 				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
@@ -207,7 +210,9 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 
 			ItemStack currentSnowballItemStack = snowmanBlockEntity.getItem(hit.ball());
 			if (!currentSnowballItemStack.isEmpty()) {
-				player.addItem(currentSnowballItemStack);
+				if (!level.isClientSide()) {
+					player.getInventory().placeItemBackInInventory(currentSnowballItemStack, Prediction.PREDICTED);
+				}
 				snowmanBlockEntity.setItem(hit.ball(), ItemStack.EMPTY);
 
 				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
