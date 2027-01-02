@@ -13,7 +13,6 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,9 +25,7 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Fallable;
@@ -38,7 +35,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -202,13 +198,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			return belowState.is(this);
 		}
 
-		if (belowState.is(BlockTags.CANNOT_SUPPORT_SNOW_LAYER)) {
-			return false;
-		} else {
-			return belowState.is(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER)
-				? true
-				: Block.isFaceFull(belowState.getCollisionShape(level, pos.below()), Direction.UP);
-		}
+		return SnowballHelper.canSurvive(level, pos);
 	}
 
 	@Override
@@ -341,25 +331,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		}
 
 		BlockPos upperPos = BaseSnowball.hasMultipleSnowballs(state) ? pos.above() : pos;
-
-		if (level.getBrightness(LightLayer.BLOCK, pos) > 11 && state.getValue(SNOWY)) {
-			level.setBlock(
-				pos,
-				state.setValue(SNOWY, false),
-				Block.UPDATE_ALL);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
-		} else if (level.precipitationAt(upperPos) == Biome.Precipitation.SNOW && !state.getValue(SNOWY)) {
-			level.setBlock(
-				pos,
-				state
-					.setValue(NORTH, true)
-					.setValue(EAST, true)
-					.setValue(SOUTH, true)
-					.setValue(WEST, true)
-					.setValue(SNOWY, true),
-				Block.UPDATE_ALL);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
-		}
+		SnowballHelper.randomTickSnowy(state, level, pos, upperPos);
 	}
 
 	@Override

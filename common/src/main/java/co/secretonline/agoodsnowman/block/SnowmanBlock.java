@@ -15,9 +15,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
@@ -30,9 +30,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -140,26 +138,58 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		}
 
 		if (itemStack.is(ModItems.SNOWBALL_MITTEN_ITEM.get())) {
-			// Rotate the selected snowball
-			double currentRotation = snowmanBlockEntity.getRotation(hit.ball());
+			rotateSnowball(player, snowmanBlockEntity, hit, lowerPos);
 
-			Vec3 hitOffset = hit.localPos().yRot((float) Math.toRadians(hit.rotation()));
-			Vec3 toCentre = Vec3.atBottomCenterOf(lowerPos).subtract(player.getEyePosition());
-			double cross = toCentre.x * hitOffset.z - toCentre.z * hitOffset.x;
-
-			if (cross >= 0) {
-				snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation + DEGREES_PER_HIT));
-			} else {
-				snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation - DEGREES_PER_HIT));
-			}
-
-			level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ROTATE_ITEM,
-				SoundSource.BLOCKS, 1.0F, 1.0F);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
-
+			playSoundAndChangeEvent(state, level, player, lowerPos, SoundEvents.ITEM_FRAME_ROTATE_ITEM);
 			return InteractionResult.SUCCESS;
 		}
 
+		InteractionResult wearItemResult = tryWearItem(itemStack, player, snowmanBlockEntity, hit);
+		if (wearItemResult != null) {
+			if (wearItemResult.consumesAction()) {
+				playSoundAndChangeEvent(state, level, player, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM);
+			}
+			return wearItemResult;
+		}
+
+		InteractionResult addDecorationResult = tryAddDecoration(itemStack, player, snowmanBlockEntity, hit);
+		if (addDecorationResult != null) {
+			playSoundAndChangeEvent(state, level, player, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM);
+			return addDecorationResult;
+		}
+
+		if (itemStack.isEmpty()) {
+			InteractionResult removeDecorationResult = tryRemoveDecoration(level, player, snowmanBlockEntity, hit);
+			if (removeDecorationResult != null) {
+				playSoundAndChangeEvent(state, level, player, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM);
+				return removeDecorationResult;
+			}
+
+			InteractionResult removeWornItemResult = tryRemoveWornItem(level, player, snowmanBlockEntity, hit);
+			if (removeWornItemResult != null) {
+				playSoundAndChangeEvent(state, level, player, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM);
+				return removeWornItemResult;
+			}
+		}
+
+		return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+	}
+
+	private static void rotateSnowball(@NonNull Player player, SnowmanBlockEntity snowmanBlockEntity, SnowmanInteractionHit hit, BlockPos lowerPos) {
+		double currentRotation = snowmanBlockEntity.getRotation(hit.ball());
+
+		Vec3 hitOffset = hit.localPos().yRot((float) Math.toRadians(hit.rotation()));
+		Vec3 toCentre = Vec3.atBottomCenterOf(lowerPos).subtract(player.getEyePosition());
+		double cross = toCentre.x * hitOffset.z - toCentre.z * hitOffset.x;
+
+		if (cross >= 0) {
+			snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation + DEGREES_PER_HIT));
+		} else {
+			snowmanBlockEntity.setRotation(hit.ball(), Mth.wrapDegrees(currentRotation - DEGREES_PER_HIT));
+		}
+	}
+
+	private static @Nullable InteractionResult tryWearItem(@NonNull ItemStack itemStack, @NonNull Player player, SnowmanBlockEntity snowmanBlockEntity, SnowmanInteractionHit hit) {
 		for (SnowballSize snowballSize : SnowballSize.values()) {
 			if (hit.ball() == snowballSize && itemStack.is(snowballSize.getItemTagKey())) {
 				if (!snowmanBlockEntity.getItem(hit.ball()).isEmpty()) {
@@ -169,14 +199,26 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 				ItemStack splitStack = itemStack.consumeAndReturn(1, player);
 				snowmanBlockEntity.setItem(hit.ball(), splitStack);
 
-				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM,
-					SoundSource.BLOCKS, 1.0F, 1.0F);
-				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
-
 				return InteractionResult.SUCCESS;
 			}
 		}
+		return null;
+	}
 
+	private static @Nullable InteractionResult tryRemoveWornItem(@NonNull Level level, @NonNull Player player, SnowmanBlockEntity snowmanBlockEntity, SnowmanInteractionHit hit) {
+		ItemStack currentSnowballItemStack = snowmanBlockEntity.getItem(hit.ball());
+		if (!currentSnowballItemStack.isEmpty()) {
+			if (!level.isClientSide()) {
+				player.getInventory().placeItemBackInInventory(currentSnowballItemStack, Prediction.PREDICTED);
+			}
+			snowmanBlockEntity.setItem(hit.ball(), ItemStack.EMPTY);
+
+			return InteractionResult.SUCCESS;
+		}
+		return null;
+	}
+
+	private static @Nullable InteractionResult tryAddDecoration(@NonNull ItemStack itemStack, @NonNull Player player, SnowmanBlockEntity snowmanBlockEntity, SnowmanInteractionHit hit) {
 		for (SnowmanDecorationType<? extends SnowmanDecoration> decorationType : ModRegistries.SNOWMAN_DECORATION_TYPE) {
 			var result = decorationType.tryPlaceItem(itemStack, hit);
 			if (result.isPresent()) {
@@ -185,45 +227,29 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 
 				snowmanBlockEntity.addDecoration(placement);
 
-				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_ADD_ITEM,
-					SoundSource.BLOCKS, 1.0F, 1.0F);
-				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
-
 				return InteractionResult.SUCCESS;
 			}
 		}
+		return null;
+	}
 
-		if (itemStack.isEmpty()) {
-			DecorationPlacement placement = snowmanBlockEntity.getDecorationForHit(hit);
-			if (placement != null) {
-				if (!level.isClientSide()) {
-					player.getInventory().placeItemBackInInventory(placement.decoration().getDrop(), Prediction.PREDICTED);
-				}
-				snowmanBlockEntity.removeDecoration(placement);
-
-				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
-					SoundSource.BLOCKS, 1.0F, 1.0F);
-				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
-
-				return InteractionResult.SUCCESS;
+	private static @Nullable InteractionResult tryRemoveDecoration(@NonNull Level level, @NonNull Player player, SnowmanBlockEntity snowmanBlockEntity, SnowmanInteractionHit hit) {
+		DecorationPlacement placement = snowmanBlockEntity.getDecorationForHit(hit);
+		if (placement != null) {
+			if (!level.isClientSide()) {
+				player.getInventory().placeItemBackInInventory(placement.decoration().getDrop(), Prediction.PREDICTED);
 			}
+			snowmanBlockEntity.removeDecoration(placement);
 
-			ItemStack currentSnowballItemStack = snowmanBlockEntity.getItem(hit.ball());
-			if (!currentSnowballItemStack.isEmpty()) {
-				if (!level.isClientSide()) {
-					player.getInventory().placeItemBackInInventory(currentSnowballItemStack, Prediction.PREDICTED);
-				}
-				snowmanBlockEntity.setItem(hit.ball(), ItemStack.EMPTY);
-
-				level.playSound(null, lowerPos, SoundEvents.ITEM_FRAME_REMOVE_ITEM,
-					SoundSource.BLOCKS, 1.0F, 1.0F);
-				level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
-
-				return InteractionResult.SUCCESS;
-			}
+			return InteractionResult.SUCCESS;
 		}
+		return null;
+	}
 
-		return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+	private static void playSoundAndChangeEvent(@NonNull BlockState state, @NonNull Level level, @NonNull Player player, BlockPos lowerPos, SoundEvent sound) {
+		level.playSound(null, lowerPos, sound,
+			SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.gameEvent(GameEvent.BLOCK_CHANGE, lowerPos, GameEvent.Context.of(player, state));
 	}
 
 	@Override
@@ -261,13 +287,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			return belowState.is(ModBlocks.SNOWMAN_BLOCK.get());
 		}
 
-		if (belowState.is(BlockTags.CANNOT_SUPPORT_SNOW_LAYER)) {
-			return false;
-		} else {
-			return belowState.is(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER)
-				? true
-				: Block.isFaceFull(belowState.getCollisionShape(level, pos.below()), Direction.UP);
-		}
+		return SnowballHelper.canSurvive(level, pos);
 	}
 
 	@Override
@@ -357,24 +377,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 			return;
 		}
 
-		if (level.getBrightness(LightLayer.BLOCK, pos) > 11 && state.getValue(SNOWY)) {
-			level.setBlock(
-				pos,
-				state.setValue(SNOWY, false),
-				Block.UPDATE_ALL);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
-		} else if (level.precipitationAt(pos.above()) == Biome.Precipitation.SNOW && ! state.getValue(SNOWY)) {
-			level.setBlock(
-				pos,
-				state
-					.setValue(NORTH, true)
-					.setValue(EAST, true)
-					.setValue(SOUTH, true)
-					.setValue(WEST, true)
-					.setValue(SNOWY, true),
-				Block.UPDATE_ALL);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
-		}
+		SnowballHelper.randomTickSnowy(state, level, pos, pos.above());
 	}
 
 	@Override

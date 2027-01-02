@@ -1,12 +1,12 @@
 package co.secretonline.agoodsnowman.block;
 
+import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.item.component.ModComponents;
 import co.secretonline.agoodsnowman.item.component.PartialSnowComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -79,15 +78,8 @@ public class PartialSnowLayerBlock extends Block implements BasePartialSnow {
 	}
 
 	@Override
-	protected boolean canSurvive(final @NonNull BlockState state, final LevelReader level, final BlockPos pos) {
-		BlockState belowState = level.getBlockState(pos.below());
-		if (belowState.is(BlockTags.CANNOT_SUPPORT_SNOW_LAYER)) {
-			return false;
-		} else {
-			return belowState.is(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER)
-				? true
-				: Block.isFaceFull(belowState.getCollisionShape(level, pos.below()), Direction.UP);
-		}
+	protected boolean canSurvive(final @NonNull BlockState state, final @NonNull LevelReader level, final @NonNull BlockPos pos) {
+		return SnowballHelper.canSurvive(level, pos);
 	}
 
 	@Override
