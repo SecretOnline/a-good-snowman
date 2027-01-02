@@ -308,7 +308,7 @@ public class SnowmanBlock extends BaseEntityBlock implements BasePartialSnow {
 		Level level = context.getLevel();
 		BlockState currentState = level.getBlockState(pos);
 
-		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
+		if (SnowballHelper.canFitUpperHalf(level, pos)) {
 			BlockState newState = defaultBlockState();
 
 			ItemStack item = context.getItemInHand();

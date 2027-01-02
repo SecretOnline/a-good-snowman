@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,11 @@ import org.jspecify.annotations.Nullable;
 public class SnowballHelper {
 	public static BlockPos getLowerPos(BlockState blockState, BlockPos pos) {
 		return blockState.getValue(BaseSnowball.HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+	}
+
+	public static boolean canFitUpperHalf(LevelReader level, BlockPos lowerPos) {
+		return lowerPos.getY() < level.getMaxY()
+			&& level.getBlockState(lowerPos.above()).canBeReplaced();
 	}
 
 	public static VoxelShape getSnowballVoxelShape(boolean hasSmall, boolean hasMedium, boolean hasLarge, boolean isLower) {
@@ -76,7 +82,7 @@ public class SnowballHelper {
 		return currentState;
 	}
 
-	public static @Nullable BlockState stackSnowballs(BlockState currentState, SnowballsComponent added) {
+	public static @Nullable BlockState tryStackSnowballs(BlockState currentState, SnowballsComponent added) {
 		if (!currentState.is(ModBlocks.SNOWBALL_BLOCK.get())) {
 			return null;
 		}
@@ -99,6 +105,18 @@ public class SnowballHelper {
 		return newState;
 	}
 
+	public static void placeStackedBlockState(Level level, BlockPos pos, BlockState state, @Nullable Player player) {
+		if (state.is(ModBlocks.SNOWMAN_BLOCK.get())) {
+			placeSnowman(level, pos, state, player);
+			return;
+		}
+
+		level.setBlockAndUpdate(pos, state);
+		if (BaseSnowball.hasMultipleSnowballs(state)) {
+			level.setBlockAndUpdate(pos.above(), state.setValue(BaseSnowball.HALF, DoubleBlockHalf.UPPER));
+		}
+	}
+
 	public static void placeSnowman(Level level, BlockPos pos, BlockState blockState, @Nullable Player player) {
 		level.setBlock(pos, blockState, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		level.setBlock(pos.above(), blockState.setValue(BaseSnowball.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -119,4 +137,5 @@ public class SnowballHelper {
 		level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
 			SoundSource.BLOCKS, 1.0F, 2.0F);
 	}
+
 }
