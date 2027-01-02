@@ -1,6 +1,7 @@
 package co.secretonline.agoodsnowman.block;
 
 import co.secretonline.agoodsnowman.AGoodSnowman;
+import co.secretonline.agoodsnowman.item.SnowballBlockItem;
 import co.secretonline.agoodsnowman.platform.ServerServiceLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -59,7 +60,7 @@ public class ModBlocks {
 	public static final Supplier<Item> SNOWBALL_ITEM = ServerServiceLoader.REGISTRY.register(
 		BuiltInRegistries.ITEM,
 		SNOWBALL_ID,
-		() -> new BlockItem(SNOWBALL_BLOCK.get(), new Item.Properties()
+		() -> new SnowballBlockItem(SNOWBALL_BLOCK.get(), new Item.Properties()
 			.useBlockDescriptionPrefix()
 			.setId(SNOWBALL_ITEM_KEY)));
 

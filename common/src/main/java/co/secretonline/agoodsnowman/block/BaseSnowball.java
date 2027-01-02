@@ -2,12 +2,14 @@ package co.secretonline.agoodsnowman.block;
 
 import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
+import co.secretonline.agoodsnowman.item.component.SnowballsComponent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.NonNull;
 
 public interface BaseSnowball {
 	EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -39,17 +41,14 @@ public interface BaseSnowball {
 			state.getValue(HALF) == DoubleBlockHalf.LOWER);
 	}
 
-	static SnowballSize getSmallestSize(BlockState state) {
-		if (state.getValueOrElse(SNOWBALL_SMALL, false)) {
-			return SnowballSize.SMALL;
-		}
-		if (state.getValueOrElse(SNOWBALL_MEDIUM, false)) {
-			return SnowballSize.MEDIUM;
-		}
-		if (state.getValueOrElse(SNOWBALL_LARGE, false)) {
-			return SnowballSize.LARGE;
+	static @NonNull SnowballSize getSmallestSize(BlockState state) {
+		SnowballsComponent component = SnowballsComponent.fromBlockState(state);
+		SnowballSize size = component.getSmallestSnowball();
+
+		if (size == null) {
+			throw new IllegalStateException("Snowball has no snowballs");
 		}
 
-		throw new IllegalStateException("Snowball has no snowballs");
+		return size;
 	}
 }

@@ -66,6 +66,14 @@ public enum SnowballSize implements StringRepresentable {
 		};
 	}
 
+	public boolean smallerThan(SnowballSize size) {
+		return this.snowballOrdinal < size.snowballOrdinal;
+	}
+
+	public boolean largerThan(SnowballSize size) {
+		return this.snowballOrdinal > size.snowballOrdinal;
+	}
+
 	@Override
 	public @NonNull String getSerializedName() {
 		return name;

@@ -1,6 +1,5 @@
 package co.secretonline.agoodsnowman.block;
 
-import co.secretonline.agoodsnowman.block.entity.SnowmanBlockEntity;
 import co.secretonline.agoodsnowman.helper.SnowballHelper;
 import co.secretonline.agoodsnowman.helper.SnowballSize;
 import co.secretonline.agoodsnowman.item.ModItems;
@@ -11,12 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -25,13 +22,16 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -50,7 +50,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowball {
+public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowball, Fallable {
 	// Angles for pushing.
 	private static final double MAX_FACING_ANGLE_COS = Math.cos(Math.toRadians(30));
 	private static final double MAX_APPROACH_ANGLE_COS = Math.cos(Math.toRadians(50));
@@ -140,22 +140,25 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		// snowball then the block above the destination must also be replaceable (even if it doesn't get replaced) and must not
 		// contain a snowball of the current size.
 		BlockState lowerState = level.getBlockState(lowerBlockPos);
-		BlockPos destinationPos = lowerBlockPos.relative(pushDirection);
+		SnowballSize sizeToRemove = BaseSnowball.getSmallestSize(lowerState);
+		SnowballSize sizeToAdd = sizeToRemove;
+
+		BlockPos pushedPos = lowerBlockPos.relative(pushDirection);
+		boolean shouldAddToBelow = canStackOnBelowBlock(level, pushedPos, sizeToRemove);
+		BlockPos destinationPos = shouldAddToBelow ? pushedPos.below() : pushedPos;
 		BlockState destinationState = level.getBlockState(destinationPos);
 		BlockPos destinationUpperPos = destinationPos.above();
 		BlockState destinationUpperState = level.getBlockState(destinationUpperPos);
 
-		SnowballSize sizeToRemove = BaseSnowball.getSmallestSize(lowerState);
-		SnowballSize sizeToAdd = sizeToRemove;
-
 		boolean shouldFallAtDestination = false;
 		boolean survivesAtDestination = true;
-		boolean becomesSnowman = false;
 
 		// If this snowball is on top of another, then we also need to check the block in front and above to make sure it's free to move.
 		// If it's an existing snowball block whether it fits is checked below.
 		if (BaseSnowball.getNumberOfSnowballs(lowerState) > 1) {
-			if (!(destinationUpperState.canBeReplaced() || (destinationUpperState.getBlock() instanceof SnowballBlock))) {
+			// This specifically uses the pushed position, so we're checking the neighbor of the upper half of the current block.
+			BlockState pushedUpperState = level.getBlockState(pushedPos.above());
+			if (!(pushedUpperState.canBeReplaced() || pushedUpperState.is(this))) {
 				return InteractionResult.PASS;
 			}
 		}
@@ -216,21 +219,19 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 				.setValue(sizeToAdd.getProperty(), true);
 
 			// The new state MUST be final at this point.
-			// Check to see whether the block should fall/break instead.
-			if (FallingBlock.isFree(level.getBlockState(destinationPos.below()))) {
+			// Check to see whether the block should fall/break instead. This happens if the block below the destination
+			// is empty, or is the top half of snowballs.
+			BlockState belowDestinationState = level.getBlockState(destinationPos.below());
+			if (FallingBlock.isFree(belowDestinationState)
+				|| (belowDestinationState.is(this) && belowDestinationState.getValue(HALF) == DoubleBlockHalf.UPPER)) {
 				shouldFallAtDestination = true;
 				survivesAtDestination = false;
 			} else if (!this.canSurvive(newDestinationState, level, destinationPos)) {
 				survivesAtDestination = false;
 			}
-		} else if (destinationState.is(ModBlocks.SNOWBALL_BLOCK.get()) && destinationState.getValue(HALF) == DoubleBlockHalf.LOWER) {
-			// The destination is the lower half of a snowball block, ensure that the snowball being pushed can actually go on top.
-			if (sizeToRemove.getSnowballOrdinal() >= BaseSnowball.getSmallestSize(destinationState).getSnowballOrdinal()) {
-				return InteractionResult.PASS;
-			}
-
-			// Now make sure the block above can actually accept it.
-			if (destinationUpperState.is(ModBlocks.SNOWBALL_BLOCK.get())) {
+		} else if (destinationState.is(this) && destinationState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+			// Make sure the block above can actually accept it.
+			if (destinationUpperState.is(this)) {
 				if (destinationUpperState.getValue(HALF) == DoubleBlockHalf.LOWER) {
 					// The block above is a snowball but is not the upper half, this is invalid and should not happen.
 					return InteractionResult.PASS;
@@ -241,30 +242,25 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 			}
 
 			// And make sure that the block above the current snowball's base is either part of this snowball or replaceable.
-			BlockPos upperBlockPos = lowerBlockPos.above();
-			BlockState upperState = level.getBlockState(upperBlockPos);
-			if (upperState.getBlock() == ModBlocks.SNOWBALL_BLOCK.get()) {
-				if (upperState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+			if (!shouldAddToBelow) {
+				BlockState upperState = level.getBlockState(lowerBlockPos.above());
+				if (upperState.is(this)) {
+					if (upperState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+						return InteractionResult.PASS;
+					}
+				} else if (!upperState.canBeReplaced()) {
 					return InteractionResult.PASS;
 				}
-			} else if (!upperState.canBeReplaced()) {
+			}
+
+			newDestinationState = SnowballHelper.stackSnowballs(destinationState, SnowballsComponent.ofSize(sizeToAdd));
+			if (newDestinationState == null) {
 				return InteractionResult.PASS;
 			}
 
-			newDestinationState = destinationState
-				.setValue(PROPERTY_BY_DIRECTION.get(pushDirection.getOpposite()), false)
-				.setValue(sizeToAdd.getProperty(), true);
-
-			// If we just made a full snowman, turn it into a SnowmanBlock.
-			if (BaseSnowball.getNumberOfSnowballs(newDestinationState) == SnowballSize.values().length) {
-				becomesSnowman = true;
-				newDestinationState = ModBlocks.SNOWMAN_BLOCK.get().defaultBlockState()
-					.setValue(NORTH, newDestinationState.getValue(NORTH))
-					.setValue(EAST, newDestinationState.getValue(EAST))
-					.setValue(SOUTH, newDestinationState.getValue(SOUTH))
-					.setValue(WEST, newDestinationState.getValue(WEST))
-					.setValue(HALF, DoubleBlockHalf.LOWER)
-					.setValue(SNOWY, newDestinationState.getValue(SNOWY));
+			if (!shouldAddToBelow) {
+				newDestinationState = newDestinationState
+					.setValue(PROPERTY_BY_DIRECTION.get(pushDirection.getOpposite()), false);
 			}
 		} else {
 			return InteractionResult.PASS;
@@ -282,26 +278,21 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 
 		// Update destination block
 		if (shouldFallAtDestination) {
-			FallingBlockEntity.fall(level, destinationPos, newDestinationState);
-		} else if (becomesSnowman) {
-			level.setBlock(destinationPos, newDestinationState, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			level.setBlock(destinationUpperPos, newDestinationState.setValue(HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			level.updateNeighborsAt(destinationPos, ModBlocks.SNOWMAN_BLOCK.get());
-			level.updateNeighborsAt(destinationUpperPos, ModBlocks.SNOWMAN_BLOCK.get());
+			FallingBlockEntity entity = FallingBlockEntity.fall(level, destinationPos, newDestinationState);
+			// Disable item drops, as it drops an item in an invalid state by default (no snowballs at all) and turn off
+			// placement after the entity lands so we can update the state manually in the breaking code.
+			entity.dropItem = false;
+			entity.disableDrop();
+		} else if (newDestinationState.is(ModBlocks.SNOWMAN_BLOCK.get())) {
+			SnowballHelper.placeSnowman(level, destinationPos, newDestinationState, player);
 
-			// Set the snowman to be facing the player.
-			if (level.getBlockEntity(destinationPos) instanceof SnowmanBlockEntity snowmanBlockEntity) {
-				Vec3 toPlayer = player.position().subtract(Vec3.atBottomCenterOf(destinationPos));
-				double angleToPlayer = Math.toDegrees(Math.atan2(toPlayer.x, toPlayer.z));
-				double snappedAngle = Mth.wrapDegrees((Math.round(angleToPlayer / 15.0) * 15.0) + 180);
+			SoundEvents.SNOW.placeSound().ifPresent(sound -> level.playSound(null, destinationPos, sound,
+				SoundSource.BLOCKS, 1.0F, 1.0F));
 
-				snowmanBlockEntity.setRotation(SnowballSize.SMALL, snappedAngle);
-				snowmanBlockEntity.setRotation(SnowballSize.MEDIUM, snappedAngle);
-				snowmanBlockEntity.setRotation(SnowballSize.LARGE, snappedAngle);
-			}
+			level.gameEvent(GameEvent.BLOCK_CHANGE, lowerBlockPos, GameEvent.Context.of(player, newLowerState));
+			level.gameEvent(GameEvent.BLOCK_CHANGE, destinationPos, GameEvent.Context.of(player, newDestinationState));
 
-			level.playSound(null, destinationPos, SoundEvents.PLAYER_LEVELUP,
-				SoundSource.BLOCKS, 1.0F, 2.0F);
+			return InteractionResult.SUCCESS_SERVER;
 		} else {
 			level.setBlockAndUpdate(destinationPos, newDestinationState);
 			if (!survivesAtDestination) {
@@ -324,11 +315,86 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
+	private boolean canStackOnBelowBlock(Level level, BlockPos destinationPos, SnowballSize size) {
+		BlockState destinationState = level.getBlockState(destinationPos);
+		BlockState belowState = level.getBlockState(destinationPos.below());
+
+		return (destinationState.canBeReplaced() || destinationState.is(this))
+			&& belowState.is(this)
+			&& belowState.getValue(HALF) == DoubleBlockHalf.LOWER
+			&& SnowballHelper.stackSnowballs(belowState, SnowballsComponent.ofSize(size)) != null;
+	}
+
+	@Override
+	public void onBrokenAfterFall(@NonNull Level level, @NonNull BlockPos pos, @NonNull FallingBlockEntity entity) {
+		if (tryPlaceFallingEntity(level, pos, entity)) {
+			SoundEvents.SNOW.placeSound()
+				.ifPresent(sound -> level.playSound(null, pos, sound,
+					SoundSource.BLOCKS, 1.0F, 1.0F));
+		} else {
+			level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(entity.getBlockState()));
+		}
+	}
+
+	private boolean tryPlaceFallingEntity(Level level, BlockPos pos, FallingBlockEntity entity) {
+		BlockState currentState = level.getBlockState(pos);
+		BlockState fallingState = entity.getBlockState();
+
+		if (!currentState.is(this)) {
+			DirectionalPlaceContext context = new DirectionalPlaceContext(level, pos, Direction.DOWN, ItemStack.EMPTY, Direction.UP);
+			boolean canLand = currentState.canBeReplaced(context)
+				&& !FallingBlock.isFree(level.getBlockState(pos.below()))
+				&& fallingState.canSurvive(level, pos);
+
+			if (currentState.is(Blocks.SNOW)) {
+				fallingState = fallingState
+					.setValue(NORTH, true)
+					.setValue(EAST, true)
+					.setValue(SOUTH, true)
+					.setValue(WEST, true)
+					.setValue(SNOWY, true);
+			} else if (currentState.is(ModBlocks.PARTIAL_SNOW_LAYER_BLOCK.get())) {
+				fallingState = fallingState
+					.setValue(NORTH, currentState.getValue(NORTH))
+					.setValue(EAST, currentState.getValue(EAST))
+					.setValue(SOUTH, currentState.getValue(SOUTH))
+					.setValue(WEST, currentState.getValue(WEST))
+					.setValue(SNOWY, true);
+			}
+
+			return canLand && level.setBlockAndUpdate(pos, fallingState);
+		}
+
+		BlockPos lowerPos = SnowballHelper.getLowerPos(currentState, pos);
+		BlockPos upperPos = lowerPos.above();
+		BlockState lowerState = level.getBlockState(lowerPos);
+
+		boolean hasRoom = BaseSnowball.hasMultipleSnowballs(lowerState)
+			|| (lowerPos.getY() < level.getMaxY() && level.getBlockState(upperPos).canBeReplaced());
+		if (!hasRoom) {
+			return false;
+		}
+
+		BlockState newState = SnowballHelper.stackSnowballs(lowerState, SnowballsComponent.fromBlockState(fallingState));
+		if (newState == null) {
+			return false;
+		}
+
+		if (newState.is(ModBlocks.SNOWMAN_BLOCK.get())) {
+			SnowballHelper.placeSnowman(level, lowerPos, newState, null);
+		} else {
+			level.setBlockAndUpdate(lowerPos, newState);
+			level.setBlockAndUpdate(upperPos, newState.setValue(HALF, DoubleBlockHalf.UPPER));
+		}
+
+		return true;
+	}
+
 	@Override
 	protected boolean canSurvive(final @NonNull BlockState state, final LevelReader level, final BlockPos pos) {
 		BlockState belowState = level.getBlockState(pos.below());
 		if (state.getValue(HALF).equals(DoubleBlockHalf.UPPER)) {
-			return belowState.is(ModBlocks.SNOWBALL_BLOCK.get());
+			return belowState.is(this);
 		}
 
 		if (belowState.is(BlockTags.CANNOT_SUPPORT_SNOW_LAYER)) {
@@ -338,6 +404,25 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 				? true
 				: Block.isFaceFull(belowState.getCollisionShape(level, pos.below()), Direction.UP);
 		}
+	}
+
+	@Override
+	protected boolean canBeReplaced(@NonNull BlockState state, BlockPlaceContext context) {
+		if (context.isSecondaryUseActive() || !context.getItemInHand().is(this.asItem())) {
+			return super.canBeReplaced(state, context);
+		}
+
+		SnowballsComponent component = context.getItemInHand().get(ModComponents.SNOWBALLS.get());
+		if (component == null) {
+			return super.canBeReplaced(state, context);
+		}
+
+		BlockState newState = SnowballHelper.stackSnowballs(state, component);
+		if (newState != null) {
+			return true;
+		}
+
+		return super.canBeReplaced(state, context);
 	}
 
 	@Override
@@ -357,14 +442,14 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 
 		// Check to see if the above block was destroyed.
 		if (state.getValue(HALF) == DoubleBlockHalf.LOWER && directionToNeighbour == Direction.UP) {
-			if (BaseSnowball.hasMultipleSnowballs(state) && level.getBlockState(pos.above()).getBlock() != ModBlocks.SNOWBALL_BLOCK.get()) {
+			if (BaseSnowball.hasMultipleSnowballs(state) && !level.getBlockState(pos.above()).is(this)) {
 				return Blocks.AIR.defaultBlockState();
 			}
 
 			return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
 		}
 		// If this is the upper block, copy its state.
-		if (state.getValue(HALF) == DoubleBlockHalf.UPPER && level.getBlockState(pos.below()).getBlock() == ModBlocks.SNOWBALL_BLOCK.get()) {
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER && level.getBlockState(pos.below()).is(this)) {
 			return level.getBlockState(pos.below())
 				.setValue(HALF, DoubleBlockHalf.UPPER);
 		}
@@ -377,13 +462,25 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		BlockPos pos = context.getClickedPos();
 		Level level = context.getLevel();
 		BlockState currentState = level.getBlockState(pos);
+		ItemStack item = context.getItemInHand();
+
+		boolean hasRoomAbove = pos.getY() < level.getMaxY()
+			&& level.getBlockState(pos.above()).canBeReplaced(context);
+
+		if (currentState.is(this)) {
+			SnowballsComponent addedComponent = item.get(ModComponents.SNOWBALLS.get());
+			if (addedComponent == null || !(BaseSnowball.hasMultipleSnowballs(currentState) || hasRoomAbove)) {
+				return null;
+			}
+
+			return SnowballHelper.stackSnowballs(currentState, addedComponent);
+		}
 
 		if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
 			BlockState newState = this.defaultBlockState()
 				.setValue(HALF, DoubleBlockHalf.LOWER)
 				.setValue(SNOWY, false);
 
-			ItemStack item = context.getItemInHand();
 			if (item.has(ModComponents.PARTIAL_SNOW.get())) {
 				newState = Objects.requireNonNull(item.get(ModComponents.PARTIAL_SNOW.get()))
 					.applyToBlockState(newState)
@@ -404,7 +501,7 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 					.setValue(WEST, currentState.getValue(WEST));
 			}
 
-			return newState;
+			return BaseSnowball.getNumberOfSnowballs(newState) == 0 ? null : newState;
 		} else {
 			return null;
 		}
@@ -416,18 +513,22 @@ public class SnowballBlock extends Block implements BasePartialSnow, BaseSnowbal
 		BlockState lowerState = level.getBlockState(lowerPos);
 
 		ItemStack item = super.getCloneItemStack(level, lowerPos, lowerState, includeData);
+		DataComponentPatch.Builder builder = DataComponentPatch.builder();
 
 		if (includeData) {
-			DataComponentPatch.Builder builder = DataComponentPatch.builder();
-
 			builder.set(ModComponents.SNOWBALLS.get(), SnowballsComponent.fromBlockState(lowerState));
 			if (state.getValue(SNOWY)) {
 				builder.set(ModComponents.PARTIAL_SNOW.get(), PartialSnowComponent.fromBlockState(lowerState));
 			}
 
-			item.applyComponents(builder.build());
+		} else {
+			SnowballSize smallest = SnowballsComponent.fromBlockState(lowerState).getSmallestSnowball();
+			if (smallest != null) {
+				builder.set(ModComponents.SNOWBALLS.get(), SnowballsComponent.ofSize(smallest));
+			}
 		}
 
+		item.applyComponents(builder.build());
 		return item;
 	}
 
